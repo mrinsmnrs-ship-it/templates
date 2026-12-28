@@ -153,17 +153,16 @@ h1{margin-bottom:4px!important}
 </style>
 <style>.row .pen:not(.zip){right:32px}.row .branched-menu__item{padding-right:68px}</style>
 </head><body><h1 style="margin:0;color:#f5f5f5;font:600 24px Inter,system-ui,sans-serif">Templates.</h1><button id="lock" type="button" aria-label="Edit mode" aria-pressed="false"></button><div id="root"></div><div id="toast" role="status"></div><a id="open" target="_blank" rel="noopener">Open in new tab</a><iframe id="view" title="Website preview"></iframe><script>
-// Default list. Changes are saved in this browser.
-const DEFAULT=[{"t":"Bisnis","c":[["Company profile",""],["Landing page",""],["Jasa",""],["UMKM",""],["Startup/SaaS",""]]},{"t":"Toko","c":[["Toko online",""],["Marketplace",""],["Produk digital",""],["Preorder",""]]},{"t":"Pribadi","c":[["Portofolio",""],["CV online",""],["Blog",""],["Link bio",""]]},{"t":"Media","c":[["Berita",""],["Majalah",""],["Podcast",""],["Video",""],["Galeri foto",""]]},{"t":"Pendidikan","c":[["Sekolah",""],["Kampus",""],["Kursus online",""],["Dokumentasi",""],["Wiki",""]]},{"t":"Pemesanan","c":[["Restoran",""],["Hotel",""],["Travel",""],["Klinik",""],["Salon",""],["Rental",""],["Tiket",""]]},{"t":"Komunitas","c":[["Forum",""],["Media sosial",""],["Organisasi",""],["Tempat ibadah",""],["Donasi",""]]},{"t":"Acara","c":[["Undangan pernikahan",""],["Konser",""],["Seminar",""]]},{"t":"Layanan","c":[["Pemerintah",""],["Perbankan",""],["Lowongan kerja",""],["Properti",""],["Direktori",""]]},{"t":"Aplikasi web","c":[["Dashboard",""],["Admin",""],["Kasir",""],["Alat online",""],["Game",""]]},{"t":"Hiburan","c":[["Streaming",""],["Musik",""],["Komik",""]]}];
-const KEY="templates-links-2";
+// Daftar awal. Perubahan disimpan ke data.json di repo GitHub.
+const DEFAULT=[{"t":"Landing Page","c":[["001","001.html","web-001"]]},{"t":"Online Shop","c":[]},{"t":"Company Profile","c":[]},{"t":"Booking","c":[]},{"t":"Web App","c":[]},{"t":"Portfolio","c":[]},{"t":"Digital Invitation","c":[]}];
+const BRANCH="main";
 let data=DEFAULT;
-try{data=JSON.parse(localStorage.getItem(KEY))||DEFAULT}catch(e){}
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 data.forEach((s,g)=>s.c.forEach((w,i)=>{if(!w[2])w[2]="web-"+g+"-"+i}));
 let unlocked=false;
-let open=new Set([0,1,2,7]),active="0-0",edit=null;
+let open=new Set([0]),active="0-0",edit=null;
 const $=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e};
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){alert("This browser cannot save your changes")}};
+const save=()=>publish(()=>ghPut("data.json",new Blob([JSON.stringify(data,null,1)]),"Perbarui daftar web"));
 // web belum diisi: link kosong atau masih contoh bawaan
 const isEmpty=u=>!u||/^https?:\/\/(www\.)?example\.(com|org|net)\/?$/i.test(u);
 // game lompat di pratinjau web kosong (dijalankan di dalam iframe)
@@ -205,7 +204,7 @@ function show(u){
  view.removeAttribute("sandbox");
  if(id)stored(id).then(async file=>{if(!file||!/\.html?$/i.test(file.name))return;const html=await file.text(),[x,y]=active.split("-");if(data[x]?.c[y]?.[2]!==id)return;
   view.setAttribute("sandbox","allow-scripts allow-popups");view.srcdoc=html;document.getElementById("open").style.visibility="hidden"});const v=document.getElementById("view"),o=document.getElementById("open"),none=isEmpty(u);
- if(none)v.srcdoc=EMPTY;else{v.removeAttribute("srcdoc");v.src=u}
+ if(none)v.srcdoc=EMPTY;else{if(!/^https?:/i.test(u))v.setAttribute("sandbox","allow-scripts allow-popups");v.removeAttribute("srcdoc");v.src=u}
  o.href=none?"#":u;o.style.visibility=none?"hidden":""}
 const svg=d=>`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 // Lucide icons
@@ -240,10 +239,36 @@ async function siteOf(file){
  else if(found.method!==0)throw new Error("zip");
  const tag=new DOMParser().parseFromString(await body.text(),"text/html").querySelector('head meta[name="site-url"]');
  return norm(tag?.getAttribute("content")||"")}
-async function stored(id){if(mem.has(id))return mem.get(id);try{return await db("readonly",st=>st.get(id))}catch(e){}}
-const mem=new Map(),have=new Set();
+// lewat Worker Cloudflare; token GitHub ada di sana
+function gh(path,opt={}){return fetch("/api/gh"+path,{cache:"no-store",...opt})}
+async function shaOf(path){
+ const r=await gh(`/contents/${path}?ref=${BRANCH}`);
+ if(r.status===404)return;
+ if(!r.ok)throw r.status;
+ return (await r.json()).sha}
+async function base64(blob){
+ const b=new Uint8Array(await blob.arrayBuffer());let s="";
+ for(let i=0;i<b.length;i+=32768)s+=String.fromCharCode(...b.subarray(i,i+32768));
+ return btoa(s)}
+async function ghPut(path,blob,message){
+ const content=await base64(blob),sha=await shaOf(path);
+ const r=await gh("/contents/"+path,{method:"PUT",body:JSON.stringify({message,content,sha,branch:BRANCH})});
+ if(!r.ok)throw r.status}
+async function ghDelete(path){
+ const sha=await shaOf(path);if(!sha)return;
+ const r=await gh("/contents/"+path,{method:"DELETE",body:JSON.stringify({message:"Hapus "+path,sha,branch:BRANCH})});
+ if(!r.ok)throw r.status}
+// satu per satu supaya commit tidak bentrok
+let queue=Promise.resolve(),pending=0;
+function publish(job){
+ pending++;toast("Menyimpan ke GitHub...");
+ const run=queue.then(job);
+ queue=run.then(()=>{if(!--pending)toast("Tersimpan. Online sekitar 1 menit lagi")},e=>{pending--;toast("GAGAL tersimpan"+(typeof e==="number"?" ("+e+")":", cek internet"))});
+ return run.then(()=>true,()=>false)}
+addEventListener("beforeunload",e=>{if(pending)e.preventDefault()});
+const stored=async id=>mem.get(id);
+const mem=new Map();
 const zipOf=id=>document.querySelector(`.zip[data-id="${id}"]`);
-const mark=()=>document.querySelectorAll(".zip").forEach(z=>z.classList.toggle("empty",!z.classList.contains("up")&&!have.has(z.dataset.id)));
 const timers={};
 // centang hijau kalau cocok, silang merah + getar kalau ditolak
 function flash(id,good){
@@ -253,24 +278,26 @@ function flash(id,good){
  if(!good){navigator.vibrate?.([80,50,80]);
   if(!matchMedia("(prefers-reduced-motion:reduce)").matches)z.animate([0,-4,4,-4,4,-2,0].map(x=>({transform:`translateX(${x}px)`})),400)}
  clearTimeout(timers[id]);timers[id]=setTimeout(()=>{const b=zipOf(id);if(b){b.innerHTML=ICON.dl;b.style.color=""}},1300)}
-function db(mode,run){return new Promise((ok,no)=>{const o=indexedDB.open("templates-zips",1);
- o.onupgradeneeded=()=>o.result.createObjectStore("f");o.onerror=()=>no(o.error);
- o.onsuccess=()=>{const t=o.result.transaction("f",mode),r=run(t.objectStore("f"));t.oncomplete=()=>{o.result.close();ok(r.result)};t.onerror=t.onabort=()=>no(t.error)}})}
 async function download(id,name){
- const file=await stored(id);
+ let file=mem.get(id);
+ const w=data.flatMap(s=>s.c).find(x=>x[2]===id);
+ if(!file&&w?.[1])try{const r=await fetch(w[1]);if(r.ok)file=await r.blob()}catch(e){}
  if(!file)return toast("Belum ada file HTML untuk "+name);
- const a=$("a");a.href=URL.createObjectURL(file);a.download=file.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000);
- toast("Downloading "+file.name)}
+ const a=$("a");a.href=URL.createObjectURL(file);a.download=name+".html";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+ toast("Downloading "+a.download)}
 function upload(id,name){
  const f=$("input");f.type="file";f.accept=".html,.htm";
  f.onchange=async()=>{const file=f.files[0];if(!file)return;
   if(!/\.html?$/i.test(file.name)){flash(id,false);return toast("Pilih file .html")}
-  try{await db("readwrite",st=>st.put(file,id));mem.delete(id);toast(file.name+" tersimpan di browser ini")}
-  catch(e){mem.set(id,file);toast("Tersimpan sementara, hilang kalau halaman ditutup")}
-  have.add(id);flash(id,true);
-  const [g,i]=active.split("-"),w=data[g]?.c[i];if(w?.[2]===id)show(w[1])};
+  const path="web/"+id+".html";
+  const ok=await publish(async()=>{
+   await ghPut(path,file,"Unggah web "+name);
+   const w=data.flatMap(s=>s.c).find(x=>x[2]===id);if(!w)return;
+   w[1]=path;await ghPut("data.json",new Blob([JSON.stringify(data,null,1)]),"Perbarui daftar web")});
+  if(ok){mem.set(id,file);draw()}
+  flash(id,ok);
+  const [g,i]=active.split("-"),w=data[g]?.c[i];if(ok&&w?.[2]===id)show(w[1])};
  f.click()}
-db("readonly",st=>st.getAllKeys()).then(k=>{k.forEach(i=>have.add(i));mark()}).catch(()=>{});
 // name first, then link
 function bye(f){f.classList.add("out");setTimeout(draw,150)}
 function form(g,i){
@@ -279,7 +306,7 @@ function form(g,i){
  inp.placeholder="Website name";inp.value=old[0];inp.enterKeyHint="done";
  const x=btn("x","Cancel");x.onclick=()=>{edit=null;bye(f)};
  const ok=btn("save","Save");f.append(inp,ok);
- if(i>=0){const d=btn("trash","Delete");hold(d,()=>{delete todos[data[g].c[i][2]];saveTodos();data[g].c.splice(i,1);save();edit=null;active="";bye(f)});f.append(d)}
+ if(i>=0){const d=btn("trash","Delete");hold(d,()=>{const [,url,id]=data[g].c[i];delete todos[id];saveTodos();data[g].c.splice(i,1);save();if(url.startsWith("web/"))publish(()=>ghDelete(url));edit=null;active="";bye(f)});f.append(d)}
  f.append(x);
  let checking=false;
  const go=()=>{if(f.classList.contains("out"))return;const name=inp.value.trim();if(!name){inp.focus();return}
@@ -457,7 +484,7 @@ function draw(){
    p.innerHTML=ICON.pencil;p.setAttribute("aria-label","Edit "+name);p.onclick=()=>{cur=g;edit=g+"-"+i;draw()};
    const up=document.getElementById("lock").getAttribute("aria-pressed")==="true";
    const z=$("button","pen zip"),zl=(up?"Upload":"Download")+" file "+name;
-   z.innerHTML=ICON.dl;z.classList.toggle("up",up);z.dataset.id=id;z.classList.toggle("empty",!up&&!have.has(id));z.setAttribute("aria-label",zl);z.title=zl;z.onclick=()=>up?upload(id,name):download(id,name);
+   z.innerHTML=ICON.dl;z.classList.toggle("up",up);z.dataset.id=id;z.classList.toggle("empty",!up&&!url);z.setAttribute("aria-label",zl);z.title=zl;z.onclick=()=>up?upload(id,name):download(id,name);
    const c=$("button","pen todo");c.innerHTML=ICON.list;c.setAttribute("aria-label","Checklist "+name);c.title="Checklist";c.onclick=()=>{const k=g+"-"+i,form=edit!==null;
     // form "Add website"/edit yang masih terbuka ditutup dulu, supaya kotak pilihan pindah ke web ini
     if(form){closeOtherCategories(g);edit=null;cur=g;active=k;show(url);draw()}else if(active!==k||cur!==g)b.onclick();
@@ -500,6 +527,20 @@ document.getElementById("open").insertAdjacentHTML("beforeend",ICON.ext);
 document.addEventListener("touchstart",()=>{},{passive:true});
 draw();show(data[0]?.c[0]?.[1]);
 
+async function load(){
+ let r=await gh(`/contents/data.json?ref=${BRANCH}`,{headers:{Accept:"application/vnd.github.raw+json"}});
+ if(r.status===404)return;
+ if(!r.ok)r=await fetch("data.json",{cache:"no-store"});
+ if(!r.ok)return;
+ data=await r.json();draw();
+ const [g,i]=active.split("-");show(data[g]?.c[i]?.[1])}
+const ready=load().catch(()=>{});
+async function login(){
+ await ready;
+ try{const r=await gh("");if(!r.ok)throw r.status;await load();return true}
+ catch(e){toast("Gagal terhubung ke GitHub"+(typeof e==="number"?" ("+e+")":""));return false}
+}
+
 const lock=document.getElementById("lock");
 lock.innerHTML=`<span class="bell"><span class="glyph">${svg('<rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>')}${svg('<rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/>')}</span></span>`;
 function flip(up){
@@ -523,7 +564,9 @@ function grow(out){
  return Promise.all(list.map(a=>a.finished));
 }
 lock.onclick=async()=>{
- if(busy)return;busy=true;ring();document.getElementById("root").classList.add("locking");
+ if(busy)return;busy=true;
+ if(!unlocked&&!await login()){busy=false;return}
+ ring();document.getElementById("root").classList.add("locking");
  const open_=!unlocked;lock.setAttribute("aria-pressed",open_);edit=null;
  if(open_){unlocked=true;draw();flip(true);document.querySelectorAll(".pen:not(.zip):not(.todo),.todo-del").forEach(e=>{if(getComputedStyle(e).visibility!=="hidden")e.animate([{opacity:0},{opacity:1}],200)});await grow(false)}
  else{draw();flip(false);document.querySelectorAll(".pen:not(.zip):not(.todo),.todo-del").forEach(e=>e.animate({opacity:0,transform:"scale(.4)"},{duration:200,fill:"forwards"}));
