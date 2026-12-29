@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lattey: Your neighbourhood café</title>
+<meta name="claude:search" content="Mobile preview of a cosy autumn-themed café landing page called Lattey. Includes a Halloween promo bar, a hero with a pumpkin-spiced latte image, a product grid of seasonal drinks and pastries, a two-offer promo band, a costume party invitation, and an about section.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@1,400;1,500&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F7EBDC;
+    --ink: #3B2317;
+    --muted: #6B4A3B;
+    --accent: #A4532E;
+    --band: #3D2516;
+    --pill: #F1E4D3;
+    --pill-border: #E4D0B9;
+    --card: #F4E4D0;
+    --dot: rgba(120, 70, 40, 0.10);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  button:focus:not(:focus-visible), a:focus:not(:focus-visible) { outline: none; }
+  html, body { min-height: 100%; }
+  body {
+    background-color: var(--bg);
+    background-image: radial-gradient(var(--dot) 1px, transparent 1.2px);
+    background-size: 14px 14px;
+    color: var(--ink);
+    font-family: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+  a { color: inherit; text-decoration: none; }
+  button { font: inherit; background: none; border: 0; cursor: pointer; }
+  svg { display: block; }
+  .wrap { max-width: 640px; margin: 0 auto; }
+  .serif { font-family: "Lora", Georgia, serif; font-style: italic; }
+
+  /* Promo bar */
+  .announce {
+    background: var(--band);
+    color: #EEDCC6;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    font-size: 9.5px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    overflow: hidden;
+    padding: 0 14px;
+  }
+  .announce .item { display: inline-flex; align-items: center; gap: 7px; }
+  .announce .sep { opacity: 0.5; }
+  .announce .arrow { margin-left: 4px; flex: none; }
+
+  /* Header */
+  .nav { height: 62px; padding: 0 20px; border-bottom: 1px solid #EADBC8; }
+  .nav-inner { height: 100%; max-width: 640px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; }
+  .logo { display: flex; align-items: center; gap: 8px; font-size: 24px; font-weight: 800; letter-spacing: -0.03em; color: var(--ink); }
+  .logo svg { color: var(--accent); }
+  .logo .dot { color: var(--accent); }
+  .nav-right { display: flex; align-items: center; gap: 14px; }
+  .cart {
+    display: inline-flex; align-items: center; gap: 9px; height: 40px; padding: 0 8px 0 14px;
+    border-radius: 999px; background: var(--pill); border: 1px solid var(--pill-border);
+    font-size: 15px; font-weight: 600; color: var(--ink);
+  }
+  .cart i {
+    font-style: normal; display: inline-grid; place-items: center; width: 24px; height: 24px;
+    border-radius: 50%; background: var(--accent); color: #fff; font-size: 12px; font-weight: 700;
+  }
+  .menu { width: 30px; height: 30px; display: flex; flex-direction: column; justify-content: center; gap: 5px; align-items: center; }
+  .menu span { width: 22px; height: 2.5px; border-radius: 2px; background: var(--ink); display: block; }
+
+  /* Hero */
+  .hero { padding: 34px 20px 0; }
+  .kicker { font-family: "Lora", Georgia, serif; font-style: italic; font-size: 15px; line-height: 1.5; color: var(--accent); margin-bottom: 22px; }
+  h1 {
+    font-size: clamp(36px, 11.2vw, 56px); font-weight: 800; line-height: 1.12; letter-spacing: -0.045em;
+    color: var(--ink); text-shadow: 0 2px 0 rgba(60, 35, 20, 0.12);
+  }
+  h1 span { color: var(--accent); }
+  .lede { margin-top: 24px; font-size: 16px; line-height: 1.7; color: var(--muted); max-width: 34em; }
+  .btn {
+    margin-top: 30px; display: inline-flex; align-items: center; gap: 12px; height: 56px; padding: 0 26px;
+    border-radius: 999px; background: var(--accent); color: #fff; font-size: 17px; font-weight: 600;
+    box-shadow: 0 6px 16px rgba(164, 83, 46, 0.22);
+  }
+  .link { margin-top: 26px; display: inline-flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 600; color: var(--ink); }
+  .loc { margin-top: 26px; display: flex; align-items: center; gap: 8px; font-family: "Lora", Georgia, serif; font-style: italic; font-size: 14px; color: var(--muted); }
+  .loc svg { color: var(--accent); flex: none; }
+
+  /* Hero image */
+  .hero-img-wrap { position: relative; margin: 34px 20px 0; }
+  .hero-img {
+    height: 232px; border-radius: 18px; position: relative; overflow: visible;
+    background: url('images/choux-cream.jpg') center/cover no-repeat;
+    box-shadow: 0 10px 24px rgba(59, 35, 23, 0.15);
+  }
+  .sticker {
+    position: absolute; left: -10px; top: -22px; width: 92px; height: 92px; border-radius: 50%;
+    background: #F7EBDC; color: var(--ink); display: grid; place-items: center; text-align: center;
+    font-family: "Lora", Georgia, serif; font-style: italic; font-size: 15px; line-height: 1.1;
+    box-shadow: 0 4px 12px rgba(59, 35, 23, 0.18); transform: rotate(-8deg);
+  }
+  .sticker small { display: block; font-family: "Manrope", sans-serif; font-style: normal; font-size: 6px; letter-spacing: 0.14em; margin-bottom: 2px; color: var(--muted); }
+  .tag {
+    position: absolute; right: -14px; bottom: 26px; background: var(--accent); color: #fff; padding: 8px 14px;
+    font-family: "Lora", Georgia, serif; font-style: italic; font-size: 13px; transform: rotate(-4deg);
+    box-shadow: 0 4px 10px rgba(59, 35, 23, 0.2);
+  }
+  .captions { display: flex; justify-content: space-between; padding: 14px 20px 0; font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+
+  /* Section heading */
+  .sec { padding: 0 20px; max-width: 640px; margin: 0 auto; }
+  .eyebrow { font-size: 10px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); margin-top: 22px; }
+  h2 { font-size: clamp(28px, 8.6vw, 36px); font-weight: 800; line-height: 1.1; letter-spacing: -0.04em; color: var(--ink); }
+  .sub { margin-top: 12px; font-size: 16px; line-height: 1.6; color: var(--muted); }
+
+  /* Product grid */
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 24px; }
+  .card { background: var(--card); border-radius: 14px; overflow: visible; position: relative; padding-bottom: 14px; }
+  .card .thumb { height: 130px; border-radius: 14px 14px 0 0; overflow: hidden; position: relative; }
+  .num { position: absolute; top: 10px; left: 10px; background: #FBF4EA; font-size: 10px; padding: 3px 7px; border-radius: 6px; color: var(--muted); }
+  .add {
+    position: absolute; right: 10px; top: 92px; width: 38px; height: 38px; border-radius: 50%;
+    background: var(--accent); color: #fff; font-size: 22px; line-height: 1; display: grid; place-items: center;
+    box-shadow: 0 4px 10px rgba(164, 83, 46, 0.3);
+  }
+  .info { padding: 14px 12px 0; }
+  .name { font-size: 13px; font-weight: 700; line-height: 1.3; }
+  .price { color: var(--accent); font-size: 12px; font-weight: 600; margin-top: 4px; }
+  .desc { font-size: 11px; color: var(--muted); margin-top: 6px; line-height: 1.5; }
+  .t1 { background: url('images/pastry-triangles.jpg') center/cover no-repeat; }
+  .t2 { background: url('images/maple-pecan-danish.jpg') center/cover no-repeat; }
+  .t3 { background: url('images/croissant.jpg') center/cover no-repeat; }
+  .t4 { background: url('images/berry-danish.jpg') center/cover no-repeat; }
+  .view { text-align: center; margin: 26px 0 0; padding-bottom: 44px; font-size: 13px; font-weight: 600; display: flex; justify-content: center; align-items: center; gap: 8px; }
+
+  /* Promo band */
+  .band { background: var(--band); padding: 10px 20px 14px; color: #EEDCC6; margin-top: 4px; }
+  .band-inner { max-width: 640px; margin: 0 auto; }
+  .offer { display: flex; gap: 18px; align-items: flex-start; padding: 22px 0; }
+  .offer + .offer { border-top: 1px solid rgba(238, 220, 198, 0.15); }
+  .offer .ico { color: #E08A4A; flex: none; margin-top: 14px; }
+  .eyebrow-dark { font-size: 9px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(238, 220, 198, 0.6); }
+  .offer h3 { font-size: 19px; color: #F6E8D6; margin-top: 8px; font-weight: 700; letter-spacing: -0.02em; }
+  .offer p { font-size: 12.5px; line-height: 1.7; color: rgba(238, 220, 198, 0.75); margin-top: 8px; }
+
+  /* Costume card */
+  .costume { padding: 34px 20px 10px; max-width: 640px; margin: 0 auto; }
+  .costume-card { background: #F3E4D2; border-radius: 22px; padding: 26px 22px 22px; }
+  .serif-accent { font-family: "Lora", Georgia, serif; font-style: italic; font-size: 15px; color: var(--accent); }
+  .costume h2 { margin-top: 10px; font-size: clamp(26px, 8vw, 32px); }
+  .para { font-size: 14px; color: var(--muted); line-height: 1.7; margin-top: 18px; }
+  .meta { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 18px; font-size: 13px; font-weight: 600; align-items: center; }
+  .meta span { display: inline-flex; align-items: center; gap: 7px; }
+  .meta svg { color: var(--accent); }
+  .note { font-family: "Lora", Georgia, serif; font-style: italic; color: var(--accent); font-size: 13px; margin-top: 12px; }
+  .outline-btn {
+    display: inline-flex; align-items: center; gap: 10px; margin-top: 20px; height: 44px; padding: 0 20px;
+    border: 1px solid #D9C3A8; border-radius: 999px; background: #FBF3E8; font-size: 14px; font-weight: 600; color: var(--ink);
+  }
+  .cal-img {
+    margin-top: 24px; height: 190px; border-radius: 14px; position: relative; overflow: hidden;
+    background:
+      radial-gradient(circle at 22% 72%, #F2A24A 0 6%, transparent 14%),
+      radial-gradient(ellipse at 38% 82%, #B8431F 0 34%, transparent 70%),
+      radial-gradient(circle at 80% 85%, #7A2F18 0 18%, transparent 40%),
+      linear-gradient(160deg, #4B2214, #1E0F08);
+  }
+  .cal-card {
+    position: absolute; right: 14px; top: 14px; width: 96px; padding: 10px 8px 9px; text-align: center;
+    background: #FBF6EE; border-radius: 4px; transform: rotate(4deg); box-shadow: 0 6px 14px rgba(0, 0, 0, 0.3);
+  }
+  .cal-card .m { font-size: 9px; font-weight: 700; letter-spacing: 0.14em; color: var(--muted); }
+  .cal-card .d { font-size: 32px; font-weight: 800; line-height: 1; margin: 5px 0; color: var(--ink); }
+  .cal-card .s { font-size: 8px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); }
+
+  /* About */
+  .about { padding: 40px 20px 48px; max-width: 640px; margin: 0 auto; }
+  .about .serif-accent { display: block; }
+  .about h2 { margin-top: 10px; }
+  .about p.body { font-size: 14px; color: var(--muted); line-height: 1.75; margin-top: 16px; }
+
+  @media (min-width: 720px) {
+    .hero { padding: 64px 20px 0; }
+  }
+  /* Order button animation */
+  .cart { cursor: pointer; transition: transform 0.15s ease, background-color 0.2s ease; }
+  .cart:active { transform: scale(0.94); }
+  .cart.pop { animation: cartPop 0.32s ease; }
+  @keyframes cartPop {
+    0% { transform: scale(1); }
+    35% { transform: scale(0.92); }
+    70% { transform: scale(1.06); }
+    100% { transform: scale(1); }
+  }
+  .cart i.bump { animation: badgeBump 0.3s ease; }
+  @keyframes badgeBump {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.35); }
+  }
+
+  /* Order menu panel */
+  .scrim {
+    position: fixed; inset: 0; background: rgba(59, 35, 23, 0.28);
+    opacity: 0; pointer-events: none; transition: opacity 0.25s ease; z-index: 40;
+  }
+  .scrim.open { opacity: 1; pointer-events: auto; }
+  .order-panel {
+    position: fixed; top: 100px; right: 12px; width: min(340px, calc(100% - 24px));
+    background: #FBF4EA; border: 1px solid var(--pill-border); border-radius: 18px;
+    box-shadow: 0 18px 40px rgba(59, 35, 23, 0.22); padding: 18px 18px 16px; z-index: 50;
+    opacity: 0; transform: translateY(-8px) scale(0.96); transform-origin: top right;
+    pointer-events: none; transition: opacity 0.25s ease, transform 0.25s ease;
+  }
+  .order-panel.open { opacity: 1; transform: none; pointer-events: auto; }
+  .op-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  .op-eyebrow { font-family: "Lora", Georgia, serif; font-style: italic; font-size: 13px; color: var(--accent); }
+  .op-head h4 { font-size: 18px; font-weight: 800; letter-spacing: -0.02em; margin-top: 2px; }
+  .op-close { font-size: 26px; line-height: 1; color: var(--muted); width: 30px; height: 30px; }
+  .op-list { list-style: none; margin-top: 14px; border-top: 1px solid var(--pill-border); }
+  .op-item {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    padding: 12px 0; border-bottom: 1px solid var(--pill-border);
+  }
+  .op-name { font-size: 14px; font-weight: 700; }
+  .op-price { font-size: 12px; color: var(--accent); font-weight: 600; margin-top: 3px; }
+  .qty { display: flex; align-items: center; gap: 10px; }
+  .qty button {
+    width: 30px; height: 30px; border-radius: 50%; background: var(--accent); color: #fff;
+    font-size: 18px; line-height: 1; transition: transform 0.12s ease;
+  }
+  .qty button:active { transform: scale(0.88); }
+  .qty span { min-width: 16px; text-align: center; font-size: 14px; font-weight: 700; }
+  .op-foot { margin-top: 14px; display: flex; flex-direction: column; gap: 12px; }
+  .op-foot p { display: flex; justify-content: space-between; font-size: 14px; color: var(--muted); }
+  .op-foot strong { color: var(--ink); font-size: 16px; }
+  .op-checkout {
+    height: 48px; border-radius: 999px; background: var(--accent); color: #fff;
+    font-size: 15px; font-weight: 600; transition: opacity 0.2s ease, transform 0.12s ease;
+  }
+  .op-checkout:active { transform: scale(0.98); }
+  .op-checkout:disabled { opacity: 0.4; cursor: default; }
+  .op-empty { font-size: 13px; color: var(--muted); text-align: center; margin-top: 12px; }
+  /* Hamburger button animation */
+  .menu { cursor: pointer; transition: transform 0.15s ease; }
+  .menu:active { transform: scale(0.9); }
+  .menu.pop { animation: cartPop 0.32s ease; }
+  .menu span { transition: transform 0.3s ease, opacity 0.2s ease; }
+  .menu.open span:nth-child(1) { transform: translateY(7.5px) rotate(45deg); }
+  .menu.open span:nth-child(2) { opacity: 0; }
+  .menu.open span:nth-child(3) { transform: translateY(-7.5px) rotate(-45deg); }
+
+  /* Side menu panel */
+  .side-menu {
+    position: fixed; top: 0; right: 0; height: 100%; width: min(300px, 84%);
+    background: #FBF4EA; box-shadow: -18px 0 40px rgba(59, 35, 23, 0.2);
+    transform: translateX(100%); transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+    z-index: 60; padding: 24px 24px 28px; display: flex; flex-direction: column;
+  }
+  .side-menu.open { transform: none; }
+  .sm-head { display: flex; justify-content: space-between; align-items: center; }
+  .sm-head p { font-family: "Lora", Georgia, serif; font-style: italic; font-size: 15px; color: var(--accent); }
+  .sm-close { font-size: 28px; line-height: 1; color: var(--muted); width: 32px; height: 32px; }
+  .sm-list { list-style: none; margin-top: 26px; border-top: 1px solid var(--pill-border); }
+  .sm-list li { border-bottom: 1px solid var(--pill-border); }
+  .sm-list a {
+    display: flex; justify-content: space-between; align-items: center; padding: 17px 0;
+    font-size: 18px; font-weight: 700; color: var(--ink);
+    opacity: 0; transform: translateX(16px);
+    transition: opacity 0.25s ease, transform 0.25s ease, color 0.2s ease;
+  }
+  .side-menu.open .sm-list a { opacity: 1; transform: none; }
+  .side-menu.open .sm-list li:nth-child(1) a { transition-delay: 0.08s; }
+  .side-menu.open .sm-list li:nth-child(2) a { transition-delay: 0.13s; }
+  .side-menu.open .sm-list li:nth-child(3) a { transition-delay: 0.18s; }
+  .side-menu.open .sm-list li:nth-child(4) a { transition-delay: 0.23s; }
+  .side-menu.open .sm-list li:nth-child(5) a { transition-delay: 0.28s; }
+  .sm-list a:active { color: var(--accent); }
+  .sm-list a em { font-style: normal; font-family: "Lora", Georgia, serif; font-style: italic; font-weight: 400; font-size: 13px; color: var(--accent); }
+  .sm-list a { border-radius: 10px; padding-left: 8px; padding-right: 8px; margin: 0 -8px; }
+  .sm-list a.tap { animation: rowTap 0.28s ease; }
+  @keyframes rowTap {
+    0% { transform: none; background-color: transparent; }
+    45% { transform: translateX(6px) scale(0.97); background-color: rgba(164, 83, 46, 0.14); }
+    100% { transform: none; background-color: transparent; }
+  }
+  section[id], p[id] { scroll-margin-top: 16px; }
+  .sm-foot { margin-top: auto; font-family: "Lora", Georgia, serif; font-style: italic; font-size: 13px; color: var(--muted); }
+  /* Contact */
+  .contact { padding: 40px 20px 56px; max-width: 640px; margin: 0 auto; }
+  .eyebrow-serif { font-family: "Lora", Georgia, serif; font-style: italic; font-size: 15px; color: var(--accent); }
+  .contact h2 { margin-top: 10px; font-size: clamp(26px, 8vw, 32px); }
+  .contact .sub { font-size: 15px; }
+  .info-list { list-style: none; margin-top: 24px; display: grid; gap: 12px; }
+  .info-item { display: flex; gap: 14px; align-items: center; background: #F3E4D2; border-radius: 16px; padding: 16px 18px; }
+  .info-item svg { color: var(--accent); flex: none; }
+  .info-item .l { font-size: 10px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+  .info-item .v { font-size: 15px; font-weight: 600; margin-top: 3px; }
+  .form { margin-top: 28px; display: grid; gap: 14px; }
+  .form label { display: grid; gap: 7px; font-size: 12px; font-weight: 700; color: var(--muted); letter-spacing: 0.04em; }
+  .form input, .form textarea {
+    width: 100%; font: inherit; font-size: 15px; font-weight: 500; color: var(--ink);
+    background: #FBF4EA; border: 1px solid var(--pill-border); border-radius: 12px; padding: 13px 14px;
+    outline: none; transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .form input::placeholder, .form textarea::placeholder { color: #B39A86; }
+  .form input:focus, .form textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(164, 83, 46, 0.15); }
+  .form textarea { min-height: 120px; resize: vertical; }
+  .form button {
+    margin-top: 6px; height: 52px; border-radius: 999px; background: var(--accent); color: #fff;
+    font: inherit; font-size: 16px; font-weight: 600; box-shadow: 0 6px 16px rgba(164, 83, 46, 0.22);
+    transition: transform 0.12s ease;
+  }
+  .form button:active { transform: scale(0.98); }
+  .form-status { min-height: 20px; font-family: "Lora", Georgia, serif; font-style: italic; font-size: 14px; color: var(--accent); }
+  /* Product plus button animation */
+  .add { cursor: pointer; transition: transform 0.15s ease, background-color 0.2s ease; }
+  .add:active { transform: scale(0.85); }
+  .add.pop { animation: addPop 0.42s ease; }
+  @keyframes addPop {
+    0% { transform: scale(1) rotate(0deg); }
+    40% { transform: scale(0.8) rotate(0deg); }
+    70% { transform: scale(1.15) rotate(90deg); }
+    100% { transform: scale(1) rotate(0deg); }
+  }
+  .plus-one {
+    position: absolute; right: 16px; top: 66px; font-size: 13px; font-weight: 700;
+    color: var(--accent); pointer-events: none; animation: floatUp 0.7s ease forwards;
+  }
+  @keyframes floatUp {
+    0% { opacity: 1; transform: translateY(0); }
+    100% { opacity: 0; transform: translateY(-28px); }
+  }
+  .t5 { background: url('images/butter-puff.jpg') center/cover no-repeat; }
+  .t6 { background: url('images/blueberry-danish.jpg') center/cover no-repeat; }
+  .t7 { background: url('images/mini-croissants.jpg') center/cover no-repeat; }
+  .t8 { background: url('images/apple-rose-tart.jpg') center/cover no-repeat; }
+  /* View menu & order pickup button animation */
+  .view { cursor: pointer; transition: transform 0.15s ease; }
+  .view:active { transform: scale(0.96); }
+  .view svg { transition: transform 0.3s ease; }
+  .view.tap { animation: cartPop 0.32s ease; }
+  .view.tap svg { animation: arrowNudge 0.4s ease; }
+  @keyframes arrowNudge {
+    0% { transform: translateX(0); }
+    40% { transform: translateX(6px); }
+    100% { transform: translateX(0); }
+  }
+  /* Photos in order menu rows */
+  .op-thumb { width: 52px; height: 52px; border-radius: 12px; flex: none; }
+  .op-thumb + div { flex: 1; min-width: 0; }
+  /* Expandable menu grid */
+  .more { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .more.open { grid-template-rows: 1fr; }
+  .more-inner { overflow: hidden; min-height: 0; }
+  .more-grid { margin-top: 12px; }
+  .more .card { opacity: 0; transform: translateY(-10px); transition: opacity 0.3s ease, transform 0.3s ease; }
+  .more.open .card { opacity: 1; transform: none; }
+  .more.open .card:nth-child(1) { transition-delay: 0.1s; }
+  .more.open .card:nth-child(2) { transition-delay: 0.18s; }
+  .more.open .card:nth-child(3) { transition-delay: 0.26s; }
+  .more.open .card:nth-child(4) { transition-delay: 0.34s; }
+  @keyframes cardIn {
+    from { opacity: 0; transform: translateY(14px) scale(0.97); }
+    to { opacity: 1; transform: none; }
+  }
+  .view svg { transition: transform 0.3s ease; }
+  .view.open svg { transform: rotate(90deg); }
+  /* Scrollable order menu */
+  .order-panel { display: flex; flex-direction: column; max-height: calc(100vh - 112px); max-height: calc(100dvh - 112px); }
+  .order-panel .op-head, .order-panel .op-empty, .order-panel .op-foot { flex: none; }
+  .order-panel .op-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding-right: 4px; }
+  /* Footer */
+  html { scroll-behavior: smooth; }
+  .site-footer { background: var(--band); color: #EEDCC6; padding: 44px 20px 28px; margin-top: 20px; }
+  .ft-inner { max-width: 640px; margin: 0 auto; }
+  .ft-logo { font-size: 26px; font-weight: 800; letter-spacing: -0.03em; color: #F6E8D6; }
+  .ft-logo span { color: #E08A4A; }
+  .ft-tag { font-family: "Lora", Georgia, serif; font-style: italic; font-size: 14px; color: rgba(238, 220, 198, 0.75); margin-top: 8px; }
+  .ft-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 26px 18px; margin-top: 30px; }
+  .ft-h { font-size: 10px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(238, 220, 198, 0.55); margin-bottom: 12px; }
+  .ft-cols ul { list-style: none; display: grid; gap: 10px; }
+  .ft-cols a { font-size: 14px; font-weight: 600; color: #F6E8D6; transition: color 0.2s ease; }
+  .ft-cols a:hover, .ft-cols a:active { color: #E08A4A; }
+  .ft-bottom { margin-top: 34px; padding-top: 18px; border-top: 1px solid rgba(238, 220, 198, 0.15); font-size: 12px; color: rgba(238, 220, 198, 0.6); }
+  /* Scrolling promo bar */
+  .announce { display: block; padding: 0; }
+  .marquee { height: 100%; overflow: hidden; }
+  .marquee-track { display: flex; width: max-content; height: 100%; align-items: center; animation: marquee 18s linear infinite; }
+  .marquee-group { display: flex; align-items: center; gap: 9px; padding-right: 36px; flex: none; }
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .marquee-track { animation: none; }
+  }
+  /* Order for pickup button animation */
+  .btn { cursor: pointer; transition: transform 0.15s ease; }
+  .btn:active { transform: scale(0.96); }
+  .btn.tap { animation: cartPop 0.32s ease; }
+  .op-checkout { cursor: pointer; }
+  .op-checkout.tap { animation: cartPop 0.32s ease; }
+  /* Social buttons */
+  .social-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+  .social {
+    display: flex; align-items: center; justify-content: center; gap: 10px; height: 52px; border-radius: 999px;
+    background: #F3E4D2; border: 1px solid var(--pill-border); font-size: 15px; font-weight: 600; color: var(--ink);
+    transition: transform 0.15s ease, background-color 0.2s ease;
+  }
+  .social svg { color: var(--accent); flex: none; }
+  .social:active { transform: scale(0.96); background-color: #EBD5BC; }
+  /* Circle discount badge */
+  .tag {
+    width: 92px; height: 92px; padding: 0; border-radius: 50%;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    right: -8px; bottom: -12px; transform: rotate(-8deg); line-height: 1.05; text-align: center;
+  }
+  .tag-big { font-family: "Manrope", sans-serif; font-style: normal; font-size: 28px; font-weight: 800; letter-spacing: -0.03em; }
+  .tag-small { font-size: 12px; }
+  /* Badge with slightly pointed top */
+  .tag { height: 104px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; }
+  /* Scallop badge shape */
+  .tag {
+    width: 100px; height: 100px; background: none; border-radius: 0; box-shadow: none;
+    filter: drop-shadow(0 4px 8px rgba(59, 35, 23, 0.25));
+    right: -10px; bottom: -14px; transform: rotate(-8deg);
+  }
+  .tag-bg { position: absolute; inset: 0; width: 100%; height: 100%; color: var(--accent); z-index: 0; }
+  .tag-big, .tag-small { position: relative; z-index: 1; }
+  /* Scallop badge, slightly larger */
+  .tag { width: 116px; height: 116px; }
+  /* Animasi masuk untuk item ke-6 di menu samping */
+  .side-menu.open .sm-list li:nth-child(6) a { transition-delay: 0.33s; }
+</style>
+</head>
+<body>
+
+  <div class="announce" role="banner">
+    <div class="marquee">
+      <div class="marquee-track">
+      <div class="marquee-group">
+        <span class="item"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7c-4.2 0-7.5 2.6-7.5 6.8S7.9 21 12 21s7.5-3.4 7.5-7.2S16.2 7 12 7z"/><path d="M12 7c-1.6.8-2.3 2.6-2.3 6.8s.7 5.8 2.3 7"/><path d="M12 7c1.6.8 2.3 2.6 2.3 6.8s-.7 5.8-2.3 7"/><path d="M12 7V4.5c0-.5.4-.9.9-.9h.8"/></svg>Pumpkin season is here</span>
+        <span class="sep">/</span>
+        <span class="item">Halloween party · October 31</span>
+        <svg class="arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </div>
+      <div class="marquee-group" aria-hidden="true">
+        <span class="item"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7c-4.2 0-7.5 2.6-7.5 6.8S7.9 21 12 21s7.5-3.4 7.5-7.2S16.2 7 12 7z"/><path d="M12 7c-1.6.8-2.3 2.6-2.3 6.8s.7 5.8 2.3 7"/><path d="M12 7c1.6.8 2.3 2.6 2.3 6.8s-.7 5.8-2.3 7"/><path d="M12 7V4.5c0-.5.4-.9.9-.9h.8"/></svg>Pumpkin season is here</span>
+        <span class="sep">/</span>
+        <span class="item">Halloween party · October 31</span>
+        <svg class="arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </div>
+      </div>
+    </div>
+  </div>
+
+  <header class="nav" id="top">
+    <div class="nav-inner">
+      <a class="logo" href="#" aria-label="Lattey home">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 7c-4.2 0-7.5 2.6-7.5 6.8S7.9 21 12 21s7.5-3.4 7.5-7.2S16.2 7 12 7z"/>
+          <path d="M12 7c-1.6.8-2.3 2.6-2.3 6.8s.7 5.8 2.3 7"/>
+          <path d="M12 7c1.6.8 2.3 2.6 2.3 6.8s-.7 5.8-2.3 7"/>
+          <path d="M12 7V4.5c0-.5.4-.9.9-.9h.8"/>
+        </svg>
+        <span>Lattey<span class="dot">.</span></span>
+      </a>
+      <div class="nav-right">
+        <button class="cart" id="cartBtn" type="button" aria-expanded="false" aria-controls="orderMenu">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 8h14l-1.2 11.2a1.5 1.5 0 0 1-1.5 1.3H7.7a1.5 1.5 0 0 1-1.5-1.3L5 8z"/>
+            <path d="M9 8V6.5a3 3 0 0 1 6 0V8"/>
+          </svg>
+          Order
+          <i id="cartCount">0</i>
+        </button>
+        <button class="menu" id="menuBtn" type="button" aria-expanded="false" aria-controls="sideMenu" aria-label="Buka menu"><span></span><span></span><span></span></button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap">
+        <p class="kicker">Your neighbourhood café, in its autumn era.</p>
+        <h1>A little spice.<br>A lot of <span>cosy</span>.</h1>
+        <p class="lede">Rain on the windows. Something sweet in the oven. Specialty coffee with a pumpkin-spiced twist. Come settle into Halloween season at Lattey.</p>
+        <a class="btn" id="orderBtn" href="#">
+          Order for pickup
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+        <br>
+        <a class="link" href="#">
+          Meet the autumn menu
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>
+        </a>
+        <p class="loc" id="visit">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/>
+            <circle cx="12" cy="10" r="2.3"/>
+          </svg>
+          Capitol Hill, Seattle · Your cosy corner, daily
+        </p>
+      </div>
+    </section>
+
+    <div class="hero-img-wrap">
+      <div class="hero-img" role="img" aria-label="Latte art in a cup beside pumpkins">
+        <div class="sticker"><div><small>A LITTLE AUTUMN MAGIC</small>Pumpkin<br>season</div></div>
+        <div class="tag"><svg class="tag-bg" viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" d="M48.8 2.0 L46.0 2.7 L42.6 4.7 L39.9 7.9 L37.9 12.0 L34.2 9.9 L30.4 8.8 L25.6 9.0 L22.2 10.6 L19.2 13.6 L17.7 17.2 L17.4 23.1 L18.1 26.3 L11.1 27.6 L8.8 28.8 L6.1 31.3 L4.0 35.6 L4.0 40.6 L6.5 45.6 L10.6 49.4 L5.4 54.9 L3.6 59.4 L3.6 62.8 L4.7 66.2 L7.7 69.6 L11.5 71.7 L18.1 72.8 L17.2 76.7 L17.4 82.6 L18.8 85.7 L21.5 88.7 L24.7 90.3 L29.0 90.7 L33.3 89.6 L37.9 87.1 L40.1 91.9 L43.8 96.0 L47.6 97.8 L51.5 98.0 L54.7 97.1 L57.4 95.3 L59.9 92.3 L62.4 87.1 L69.2 90.3 L73.9 90.5 L77.8 89.1 L81.2 86.0 L83.0 81.2 L83.0 76.4 L82.1 72.8 L87.6 71.9 L91.6 70.1 L94.1 67.8 L96.2 63.7 L96.4 59.2 L95.7 56.9 L93.5 53.1 L89.6 49.4 L92.3 47.2 L94.4 44.4 L96.0 40.8 L96.2 37.0 L94.6 32.4 L91.4 29.0 L87.6 27.2 L82.1 26.3 L82.8 23.3 L82.3 16.5 L80.5 13.1 L77.8 10.6 L74.9 9.3 L71.0 8.8 L66.2 9.9 L62.4 12.0 L59.9 7.2 L56.7 4.0 L52.8 2.2 Z"/></svg><span class="tag-big">20%</span><span class="tag-small">off this<br>autumn</span></div>
+      </div>
+    </div>
+    <div class="captions"><span>01 / A cup of comfort</span><span>Small-batch. Big heart.</span></div>
+
+    <section class="sec" id="autumn-menu" style="margin-top: 34px;">
+      <h2>Freshly brewed. A little boo.</h2>
+      <p class="sub serif">Our October favorites — here for a good time, not a long time.</p>
+      <p class="eyebrow">The autumn edit / 2026</p>
+
+      <div class="grid">
+        <article class="card">
+          <div class="thumb t1"><span class="num">Nº 01</span></div>
+          <button class="add" aria-label="Add Pumpkin Spice Latte">+</button>
+          <div class="info">
+            <p class="name">Pumpkin Spice Latte</p>
+            <p class="price">$6.50</p>
+            <p class="desc">Real pumpkin. A little cinnamon. All cosy.</p>
+          </div>
+        </article>
+        <article class="card">
+          <div class="thumb t2"><span class="num">Nº 02</span></div>
+          <button class="add" aria-label="Add Maple Cinnamon Cold Brew">+</button>
+          <div class="info">
+            <p class="name">Maple Cinnamon Cold Brew</p>
+            <p class="price">$6.00</p>
+            <p class="desc">Slow-steeped, maple-sweetened, autumn-ready.</p>
+          </div>
+        </article>
+        <article class="card">
+          <div class="thumb t3"><span class="num">Nº 03</span></div>
+          <button class="add" aria-label="Add Pumpkin Bread">+</button>
+          <div class="info">
+            <p class="name">Pumpkin Bread <span class="price" style="display:inline; margin-left:4px;">$4.50</span></p>
+            <p class="desc">Homemade, warmly spiced, baked every morning.</p>
+          </div>
+        </article>
+        <article class="card">
+          <div class="thumb t4"><span class="num">Nº 04</span></div>
+          <button class="add" aria-label="Add Ghost Cookies">+</button>
+          <div class="info">
+            <p class="name">Ghost Cookies <span class="price" style="display:inline; margin-left:4px;">$3.50</span></p>
+            <p class="desc">Sweet little ghosts with a vanilla-icing smile.</p>
+          </div>
+        </article>
+        
+      </div>
+
+      <div class="more" id="moreMenu">
+        <div class="more-inner">
+          <div class="grid more-grid">
+            <article class="card extra">
+          <div class="thumb t5"><span class="num">Nº 05</span></div>
+          <button class="add" aria-label="Add Butter Puff">+</button>
+          <div class="info">
+            <p class="name">Butter Puff</p>
+            <p class="price">$4.00</p>
+            <p class="desc">Flaky, golden, and baked fresh every morning.</p>
+          </div>
+        </article>
+        <article class="card extra">
+          <div class="thumb t6"><span class="num">Nº 06</span></div>
+          <button class="add" aria-label="Add Blueberry Cream Danish">+</button>
+          <div class="info">
+            <p class="name">Blueberry Cream Danish</p>
+            <p class="price">$5.50</p>
+            <p class="desc">Vanilla cream and fresh blueberries on buttery layers.</p>
+          </div>
+        </article>
+        <article class="card extra">
+          <div class="thumb t7"><span class="num">Nº 07</span></div>
+          <button class="add" aria-label="Add Mini Chocolate Croissants">+</button>
+          <div class="info">
+            <p class="name">Mini Chocolate Croissants</p>
+            <p class="price">$3.50</p>
+            <p class="desc">Bite-size croissants with dark chocolate, dusted with sugar.</p>
+          </div>
+        </article>
+        <article class="card extra">
+          <div class="thumb t8"><span class="num">Nº 08</span></div>
+          <button class="add" aria-label="Add Apple Rose Tart">+</button>
+          <div class="info">
+            <p class="name">Apple Rose Tart</p>
+            <p class="price">$5.00</p>
+            <p class="desc">Thin apple slices rolled into a rose on flaky pastry.</p>
+          </div>
+        </article>
+          </div>
+        </div>
+      </div>
+
+      <a class="view" id="viewBtn" href="#"><span class="view-label">View the menu</span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a>
+    </section>
+
+    <section class="band">
+      <div class="band-inner">
+        <div class="offer">
+          <svg class="ico" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 9h12v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9z"/>
+            <path d="M16 11h2a2.5 2.5 0 0 1 0 5h-2"/>
+            <path d="M7 3c0 1 1 1.5 1 2.5M11 3c0 1 1 1.5 1 2.5"/>
+          </svg>
+          <div>
+            <p class="eyebrow-dark">Afternoons taste better together</p>
+            <h3>One latte. One on us.</h3>
+            <p>Buy one, get one free · Every day in October, 2–5 PM. Equal or lesser value. Café orders only.</p>
+          </div>
+        </div>
+        <div class="offer">
+          <svg class="ico" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 21V10a6 6 0 0 1 12 0v11l-2-1.5-2 1.5-2-1.5-2 1.5L6 21z"/>
+            <circle cx="10" cy="11" r="0.8" fill="currentColor"/>
+            <circle cx="14" cy="11" r="0.8" fill="currentColor"/>
+          </svg>
+          <div>
+            <p class="eyebrow-dark">A treat for your trick</p>
+            <h3>Costume on. Pastry's on us.</h3>
+            <p>Dress up on October 31 &amp; get a free pastry with your drink.<br>One per guest, while treats last. In café only.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="costume" id="party">
+      <div class="costume-card">
+        <p class="serif-accent">Good coffee. Questionable costumes.</p>
+        <h2>Something cosy this way comes.</h2>
+        <p class="para">Our Halloween costume party is brewing. Bring your favorite people, your best disguise, and an appetite for homemade treats. We'll bring the pumpkin spice and a prize for the best costume.</p>
+        <div class="meta">
+          <span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>
+            Saturday, October 31
+          </span>
+          <span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>
+            6–9 PM
+          </span>
+        </div>
+        <p class="note">Free entry. All ages. Just drop in.</p>
+        <a class="outline-btn" href="#">
+          Save the date
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
+        </a>
+        <div class="cal-img" role="img" aria-label="Candle glowing beside a warm drink">
+          <div class="cal-card">
+            <div class="m">OCTOBER</div>
+            <div class="d">31</div>
+            <div class="s">Meet you here</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="about" id="about">
+      <p class="serif-accent">A little about Lattey</p>
+      <h2>Seattle rain.<br>A warm place to land.</h2>
+      <p class="body">We're the kind of neighbourhood café where your coffee comes with a conversation, the pastries are made by hand, and there's always room to stay a little longer.</p>
+      <p class="body">Our specialty coffee is thoughtfully brewed, and every seasonal recipe starts in our own kitchen. Pull up a chair, find a window seat, and make yourself at home.</p>
+    </section>
+    <section class="contact" id="contact">
+      <p class="eyebrow-serif">Say hello</p>
+      <h2>Questions, catering, or just a chat?</h2>
+      <p class="sub">Send us a message and someone from the bar will get back to you within a day.</p>
+
+      <ul class="info-list">
+        <li class="info-item">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>
+          <div><p class="l">Visit</p><p class="v">Capitol Hill, Seattle, WA</p></div>
+        </li>
+        <li class="info-item">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5l8.5 6 8.5-6"/></svg>
+          <div><p class="l">Email</p><p class="v">hello@lattey.cafe</p></div>
+        </li>
+        <li class="info-item">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>
+          <div><p class="l">Phone</p><p class="v">(206) 555-0142</p></div>
+        </li>
+        <li class="info-item">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>
+          <div><p class="l">Hours</p><p class="v">Daily, 7 AM – 6 PM</p></div>
+        </li>
+      </ul>
+      <div class="social-row">
+        <a class="social" href="https://instagram.com/lattey.cafe" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.8" fill="currentColor"/></svg>Instagram</a>
+        <a class="social" href="https://tiktok.com/@lattey.cafe" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5"/><path d="M14 3c.3 2.6 2 4.5 5 4.8"/></svg>TikTok</a>
+      </div>
+
+
+      <form class="form" id="contactForm">
+        <label>Name
+          <input type="text" name="name" placeholder="Your name" required>
+        </label>
+        <label>Email
+          <input type="email" name="email" placeholder="you@example.com" required>
+        </label>
+        <label>Message
+          <textarea name="message" placeholder="How can we help?" required></textarea>
+        </label>
+        <button type="submit">Send message</button>
+        <p class="form-status" id="cfStatus" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="ft-inner">
+      <a class="ft-logo" href="#top">Lattey<span>.</span></a>
+      <p class="ft-tag">Your neighbourhood café, in its autumn era.</p>
+
+      <div class="ft-cols">
+        <div>
+          <p class="ft-h">Explore</p>
+          <ul>
+            <li><a href="#autumn-menu">Autumn menu</a></li>
+            <li><a href="#party">Halloween party</a></li>
+            <li><a href="#about">About Lattey</a></li>
+          </ul>
+        </div>
+        <div>
+          <p class="ft-h">Visit</p>
+          <ul>
+            <li><a href="#visit">Capitol Hill, Seattle</a></li>
+            <li><a href="#contact">Contact us</a></li>
+          </ul>
+        </div>
+        <div>
+          <p class="ft-h">Follow</p>
+          <ul>
+            <li><a href="https://instagram.com/lattey.cafe" target="_blank" rel="noopener">Instagram</a></li>
+            <li><a href="https://tiktok.com/@lattey.cafe" target="_blank" rel="noopener">TikTok</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <p class="ft-bottom">© 2026 Lattey Café. All rights reserved.</p>
+    </div>
+  </footer>
+
+
+  <nav class="side-menu" id="sideMenu" aria-label="Menu utama">
+    <div class="sm-head">
+      <p>Lattey menu</p>
+      <button class="sm-close" id="smClose" type="button" aria-label="Tutup menu">&times;</button>
+    </div>
+    <ul class="sm-list">
+      <li><a href="#top">Home <em>01</em></a></li>
+      <li><a href="#autumn-menu">Autumn menu <em>02</em></a></li>
+      <li><a href="#party">Halloween party <em>03</em></a></li>
+      <li><a href="#about">About Lattey <em>04</em></a></li>
+      <li><a href="#visit">Visit us <em>05</em></a></li>
+      <li><a href="#contact">Contact us <em>06</em></a></li>
+    </ul>
+    <p class="sm-foot">Capitol Hill, Seattle · Your cosy corner, daily</p>
+  </nav>
+
+  <div class="scrim" id="scrim"></div>
+
+  <div class="order-panel" id="orderMenu" role="dialog" aria-label="Menu pesanan">
+    <div class="op-head">
+      <div>
+        <p class="op-eyebrow">Your order</p>
+        <h4>Pick-up menu</h4>
+      </div>
+      <button class="op-close" id="opClose" aria-label="Tutup">&times;</button>
+    </div>
+
+    <ul class="op-list">
+      <li class="op-item" data-price="6.50" data-qty="0">
+        <div class="op-thumb t1"></div><div><p class="op-name">Pumpkin Spice Latte</p><p class="op-price">$6.50</p></div>
+        <div class="qty"><button class="q-minus" aria-label="Kurangi">&minus;</button><span>0</span><button class="q-plus" aria-label="Tambah">+</button></div>
+      </li>
+      <li class="op-item" data-price="6.00" data-qty="0">
+        <div class="op-thumb t2"></div><div><p class="op-name">Maple Cinnamon Cold Brew</p><p class="op-price">$6.00</p></div>
+        <div class="qty"><button class="q-minus" aria-label="Kurangi">&minus;</button><span>0</span><button class="q-plus" aria-label="Tambah">+</button></div>
+      </li>
+      <li class="op-item" data-price="4.50" data-qty="0">
+        <div class="op-thumb t3"></div><div><p class="op-name">Pumpkin Bread</p><p class="op-price">$4.50</p></div>
+        <div class="qty"><button class="q-minus" aria-label="Kurangi">&minus;</button><span>0</span><button class="q-plus" aria-label="Tambah">+</button></div>
+      </li>
+      <li class="op-item" data-price="3.50" data-qty="0">
+        <div class="op-thumb t4"></div><div><p class="op-name">Ghost Cookies</p><p class="op-price">$3.50</p></div>
+        <div class="qty"><button class="q-minus" aria-label="Kurangi">&minus;</button><span>0</span><button class="q-plus" aria-label="Tambah">+</button></div>
+      </li>
+      <li class="op-item" data-price="4.00" data-qty="0">
+        <div class="op-thumb t5"></div><div><p class="op-name">Butter Puff</p><p class="op-price">$4.00</p></div>
+        <div class="qty"><button class="q-minus" aria-label="Kurangi">&minus;</button><span>0</span><button class="q-plus" aria-label="Tambah">+</button></div>
+      </li>
+      <li class="op-item" data-price="5.50" data-qty="0">
+        <div class="op-thumb t6"></div><div><p class="op-name">Blueberry Cream Danish</p><p class="op-price">$5.50</p></div>
+        <div class="qty"><button class="q-minus" aria-label="Kurangi">&minus;</button><span>0</span><button class="q-plus" aria-label="Tambah">+</button></div>
+      </li>
+      <li class="op-item" data-price="3.50" data-qty="0">
+        <div class="op-thumb t7"></div><div><p class="op-name">Mini Chocolate Croissants</p><p class="op-price">$3.50</p></div>
+        <div class="qty"><button class="q-minus" aria-label="Kurangi">&minus;</button><span>0</span><button class="q-plus" aria-label="Tambah">+</button></div>
+      </li>
+      <li class="op-item" data-price="5.00" data-qty="0">
+        <div class="op-thumb t8"></div><div><p class="op-name">Apple Rose Tart</p><p class="op-price">$5.00</p></div>
+        <div class="qty"><button class="q-minus" aria-label="Kurangi">&minus;</button><span>0</span><button class="q-plus" aria-label="Tambah">+</button></div>
+      </li>
+    </ul>
+
+    <p class="op-empty" id="opEmpty">Belum ada pesanan. Pilih menu di atas.</p>
+
+    <div class="op-foot">
+      <p>Total <strong id="opTotal">$0.00</strong></p>
+      <button class="op-checkout" id="opCheckout" type="button" disabled>Order for pickup &rarr;</button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var cartBtn = document.getElementById('cartBtn');
+      var cartCount = document.getElementById('cartCount');
+      var panel = document.getElementById('orderMenu');
+      var scrim = document.getElementById('scrim');
+      var opTotal = document.getElementById('opTotal');
+      var opEmpty = document.getElementById('opEmpty');
+      var opCheckout = document.getElementById('opCheckout');
+      var opClose = document.getElementById('opClose');
+      var rows = panel.querySelectorAll('.op-item');
+      var openTimer = null;
+
+      function isOpen() { return panel.classList.contains('open'); }
+
+      function openMenu() {
+        panel.classList.add('open');
+        scrim.classList.add('open');
+        cartBtn.setAttribute('aria-expanded', 'true');
+      }
+
+      function closeMenu() {
+        panel.classList.remove('open');
+        scrim.classList.remove('open');
+        cartBtn.setAttribute('aria-expanded', 'false');
+      }
+
+      function restart(el, cls) {
+        el.classList.remove(cls);
+        void el.offsetWidth;
+        el.classList.add(cls);
+      }
+
+      function render(bump) {
+        var count = 0, total = 0;
+        rows.forEach(function (row) {
+          var q = parseInt(row.dataset.qty, 10) || 0;
+          row.querySelector('.qty span').textContent = q;
+          count += q;
+          total += q * parseFloat(row.dataset.price);
+        });
+        cartCount.textContent = count;
+        opTotal.textContent = '$' + total.toFixed(2);
+        opEmpty.style.display = count ? 'none' : 'block';
+        opCheckout.disabled = count === 0;
+        if (bump) restart(cartCount, 'bump');
+      }
+
+      cartBtn.addEventListener('click', function () {
+        restart(cartBtn, 'pop');
+        clearTimeout(openTimer);
+        openTimer = setTimeout(function () {
+          if (isOpen()) { closeMenu(); } else { openMenu(); }
+        }, 220);
+      });
+
+      panel.addEventListener('click', function (e) {
+        var row = e.target.closest('.op-item');
+        if (!row) return;
+        var q = parseInt(row.dataset.qty, 10) || 0;
+        if (e.target.classList.contains('q-plus')) { row.dataset.qty = q + 1; render(true); }
+        if (e.target.classList.contains('q-minus') && q > 0) { row.dataset.qty = q - 1; render(true); }
+      });
+
+      opCheckout.addEventListener('click', function () {
+        restart(opCheckout, 'tap');
+        opCheckout.textContent = 'Pesanan dicatat ✓';
+      });
+
+      opClose.addEventListener('click', closeMenu);
+      scrim.addEventListener('click', closeAll);
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') closeAll();
+      });
+
+      var menuBtn = document.getElementById('menuBtn');
+      var sideMenu = document.getElementById('sideMenu');
+      var smClose = document.getElementById('smClose');
+      var menuTimer = null;
+
+      function isSideOpen() { return sideMenu.classList.contains('open'); }
+
+      function openSide() {
+        sideMenu.classList.add('open');
+        menuBtn.classList.add('open');
+        menuBtn.setAttribute('aria-expanded', 'true');
+        scrim.classList.add('open');
+      }
+
+      function closeSide() {
+        sideMenu.classList.remove('open');
+        menuBtn.classList.remove('open');
+        menuBtn.setAttribute('aria-expanded', 'false');
+        scrim.classList.remove('open');
+      }
+
+      function closeAll() {
+        closeMenu();
+        closeSide();
+      }
+
+      menuBtn.addEventListener('click', function () {
+        restart(menuBtn, 'pop');
+        clearTimeout(menuTimer);
+        menuTimer = setTimeout(function () {
+          if (isSideOpen()) {
+            closeSide();
+          } else {
+            closeMenu();
+            openSide();
+          }
+        }, 220);
+      });
+
+      smClose.addEventListener('click', closeSide);
+      sideMenu.querySelectorAll('a').forEach(function (a) {
+        a.addEventListener('click', function (e) {
+          e.preventDefault();
+          var target = a.getAttribute('href');
+          restart(a, 'tap');
+          setTimeout(function () {
+            closeAll();
+            var el = document.querySelector(target);
+            if (el) {
+              el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            } else {
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+          }, 280);
+        });
+      });
+
+      var contactForm = document.getElementById('contactForm');
+      var cfStatus = document.getElementById('cfStatus');
+
+      contactForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        contactForm.reset();
+        cfStatus.textContent = "Thanks! We've got your message and will reply soon.";
+      });
+
+      document.querySelectorAll('.card .add').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          restart(btn, 'pop');
+          var card = btn.closest('.card');
+          var name = card.querySelector('.name').childNodes[0].textContent.trim();
+          rows.forEach(function (row) {
+            if (row.querySelector('.op-name').textContent.trim() === name) {
+              row.dataset.qty = (parseInt(row.dataset.qty, 10) || 0) + 1;
+            }
+          });
+          var tag = document.createElement('span');
+          tag.className = 'plus-one';
+          tag.textContent = '+1';
+          card.appendChild(tag);
+          tag.addEventListener('animationend', function () { tag.remove(); });
+          render(true);
+        });
+      });
+
+      var viewLink = document.getElementById('viewBtn');
+      var moreMenu = document.getElementById('moreMenu');
+      var viewLabel = viewLink.querySelector('.view-label');
+      viewLink.addEventListener('click', function (e) {
+        e.preventDefault();
+        restart(viewLink, 'tap');
+        setTimeout(function () {
+          var open = moreMenu.classList.toggle('open');
+          viewLink.classList.toggle('open', open);
+          viewLabel.textContent = open ? 'Show less' : 'View the menu';
+        }, 260);
+      });
+
+      var heroOrder = document.getElementById('orderBtn');
+      heroOrder.addEventListener('click', function (e) {
+        e.preventDefault();
+        restart(heroOrder, 'tap');
+        setTimeout(function () {
+          closeSide();
+          openMenu();
+        }, 260);
+      });
+
+      render(false);
+    })();
+  </script>
+
+
+</body>
+</html>
