@@ -3,7 +3,7 @@
 <head>
 <!--
 =====================================================================
-SSSS · TEMPLATE ANIMASI SETUP · ATURAN BAKU · VERSI 8 (29-12-2026)
+SSSS · TEMPLATE ANIMASI SETUP · ATURAN BAKU · VERSI 9 (31-12-2026)
 INI SATU-SATUNYA FILE INDUK. Menggantikan semua file SSSS sebelumnya.
 Setup baru: salin file ini, ganti DATA saja. Perubahan aturan atau mesin
 hanya di file induk, lalu naikkan nomor versi.
@@ -138,14 +138,21 @@ R5 TAMPILAN
     + 900 ms (bukan langsung saat SMT muncul).
   - Label jam dihitung dari open fokus: rentang s/d 4 jam tiap 1 jam,
     s/d 8 jam tiap 2 jam, lebih dari itu tiap 4 jam.
-  - Tetap: judul, label aset, tombol SSSS. Sementara: candle, garis, kotak, efek.
+  - Tetap: judul, label aset, cap SSSS. Sementara: candle, garis, kotak, efek.
   - Percikan SL berbentuk kotak, getaran layar singkat meredam.
   - BAKU: percikan TP dan SL (termasuk cincinnya) serta cincin sentuh BE tidak dipotong batas
     panel timeframe; digambar paling atas, menimpa panel sebelah.
   - BAKU: SEMUA gerak candle (pendukung, fokus, awal replay) cepat lalu melambat; candle berikutnya baru mulai setelah yang sebelumnya selesai, satu
     candle satu gelombang (fungsi gel). Tanpa jeda antar candle; di mode
     SMT/SS tiap candle mendapat waktu yang sama.
-  - Pill SSSS: teks keluar detik ke-2, masuk kembali 2 detik sebelum selesai.
+  - Cap SSSS: teks biru #0000c0 kanan atas, ikut lensa, dan cap tanggal hari ini (dari HP); keduanya diam saat kamera geser.
+
+LENSA (tidak ikut data, jangan diubah saat ganti data)
+  - Fish eye + vignette + grain di seluruh layar; motion blur saat geser;
+    kilat saat TP. Zoom candle fokus patah-patah 8 fps, berlanjut 1,2 detik sesudahnya.
+  - Cap SSSS biru dan tanggal HP (saat dibuka), diam saat geser.
+  - Ekspor video harus merekam canvas lensa, bukan SVG. Efek memakai jam
+    asli, jadi pengekspor per frame harus mengendalikan performance.now.
 
 R6 EKSPOR
   - 1080x1440, 60 fps, H.264 + AAC, font Inter, tanpa lapisan buram.
@@ -250,96 +257,11 @@ svg text[font-weight] {
 ::selection {
   background: transparent;
 }
-#vp {
-  --o: 200ms;
-  --e: cubic-bezier(0.23, 1, 0.32, 1);
-  position: absolute;
-  z-index: 5;
-  top: 16px;
-  right: 10px;
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  padding: 0;
-  border: 0;
-  cursor: pointer;
-  background: transparent;
-  color: #fafafa;
-  outline: none;
-  transition: transform 160ms var(--e);
-}
-#vp::before {
-  content: '';
-  position: absolute;
-  inset: -8px;
-}
-#vp[data-pressed] {
-  transform: scale(0.95);
-}
-#vp * {
-  pointer-events: none;
-}
-#vp .cap {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  right: 0;
-  width: 100%;
-  background: #1c1c1e;
-  border-radius: 14px !important;
-  box-shadow:
-    0 1px 2px #0002,
-    0 6px 16px -6px #0006;
-  transition: width var(--o) var(--e);
-}
-#vp.on .cap {
-  width: calc(100% + var(--tw, 44px));
-}
-#vp .nm {
-  position: absolute;
-  right: 100%;
-  font:
-    600 12px/1 Inter,
-    sans-serif;
-  white-space: nowrap;
-  opacity: 0;
-  filter: blur(2px);
-  transition:
-    opacity 0.2s,
-    filter 0.2s;
-}
-#vp.on .nm {
-  opacity: 1;
-  filter: none;
-  transition:
-    opacity 0.12s linear 0.12s,
-    filter 0.12s linear 0.12s;
-}
-#vp .av {
-  position: relative;
-  width: 22px;
-  height: 22px;
-  background: #0000c0;
-  border-radius: 50% !important;
-}
-#vp:focus-visible .cap {
-  outline: 1px solid #888;
-  outline-offset: 3px;
-}
-@media (prefers-reduced-motion: reduce) {
-  #vp,
-  #vp * {
-    transition-property: opacity !important;
-    filter: none !important;
-  }
-}
 </style>
 </head>
 <body>
 <!-- [2] PANGGUNG -->
-<div id="stage"><div class="wrap"></div>
-<button type="button" id="vp" aria-label="SSSS" aria-expanded="false"><span class="cap"></span><span class="nm">SSSS</span><i class="av"></i></button></div>
+<div id="stage"><div class="wrap"></div></div>
 
 <!-- [3] SUARA -->
 <script>
@@ -572,38 +494,15 @@ window.PSFX = (() => {
     tone(fq, fq * (d < 0 ? 1.18 : 0.84), 0.04, 0.13, 'triangle');
     crisp(2600 + 3000 * n, 0.018, 0.2, 0, 0, 2.5);
   }
-  const calm = true; // efek visual tetap di frame
-  function motion() { // BAKU: geser chart selalu pakai blur
-    const svg = document.getElementById('qsv');
-    if (!svg.animate) return;
-    svg.animate([{ filter: 'blur(0px)' }, { filter: 'blur(20px)', offset: 0.3 }, { filter: 'blur(20px)', offset: 0.6 }, { filter: 'blur(0px)' }], {
-      duration: 400,
-      easing: 'ease-in-out',
-    });
-  }
-  function zoom(masuk) {
-    if (calm) return;
-    const svg = document.getElementById('qsv');
-    if (!svg.animate) return;
-    svg.animate(
-      [
-        { filter: 'blur(0px)' },
-        { filter: 'blur(1.6px)', offset: 0.45 },
-        { filter: 'blur(0px)' },
-      ],
-      { duration: 600, easing: 'ease-in-out' },
-    );
-  }
+  // BAKU: efek kamera dikerjakan di shader lensa (blur CSS tidak tampil di canvas lensa)
+  const motion = () => window.lensaFx?.('geser');
   const ARAH = { m1: 1, m2: 1, m5: -1, m6: -1 };
   function frame(f) {
     const p = prev;
     prev = f;
+    window.lensaPatah = !!f.zm; // zoom candle fokus: lensa tampil patah-patah
     if (!p || !f.on) return;
     gerak(f, p);
-    if (f.zm && !p.zm) {
-      const masuk = f.z < 0.5;
-      zoom(masuk);
-    }
     if (f.rw) {
       return;
     }
@@ -626,6 +525,7 @@ window.PSFX = (() => {
       if (f[k] && !p[k]) {
         if (ARAH[k] && !(f.be && !p.be)) motion();
         setTimeout(play, k === 'entry' ? 180 : 0, n);
+        if (k === 'tp') window.lensaFx?.('kilat');
       }
   }
   const PEMICU = ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'touchstart', 'touchmove', 'touchend', 'touchcancel', 'mousedown', 'mouseup', 'keydown', 'click', 'contextmenu', 'wheel', 'scroll'];
@@ -1241,8 +1141,17 @@ const cek = (t) => window.CEK.includes(t) || window.CEK.push(t);
     const cn = (Y, cx, w, o, c, lo, hi) => {
       const sw = 1,
         yo = Y(o),
-        yc = Y(c);
-      return `<line data-c shape-rendering=\"geometricPrecision\" x1="${cx}" x2="${cx}" y1="${Y(hi)}" y2="${Y(lo)}" stroke="${INK}" stroke-width="${sw}"/><rect data-c shape-rendering=\"geometricPrecision\" x="${cx - w / 2}" y="${Math.min(yo, yc)}" width="${w}" height="${Math.max(1.2, Math.abs(yo - yc))}" fill="${yc <= yo ? '#fff' : INK}" stroke="${INK}" stroke-width="${sw.toFixed(2)}"/>`;
+        yc = Y(c),
+        bt = Math.min(yo, yc),
+        bh = Math.max(1.2, Math.abs(yo - yc)),
+        wt = Math.min(Y(hi), Y(lo)),
+        wb = Math.max(Y(hi), Y(lo)),
+        // wick hanya di luar body, supaya tidak tembus saat candle memudar
+        wick = (a, b) => `<line data-c shape-rendering="geometricPrecision" x1="${cx}" x2="${cx}" y1="${a}" y2="${b}" stroke="${INK}" stroke-width="${sw}"/>`;
+      // body hitam = satu lapis (tanpa stroke), supaya frame, body, dan wick satu warna saat memudar
+      const putih = yc <= yo,
+        e = putih ? 0 : sw / 2;
+      return `${wick(Math.min(wt, bt - sw / 2), bt - sw / 2)}${wick(bt + bh + sw / 2, Math.max(wb, bt + bh + sw / 2))}<rect data-c shape-rendering="geometricPrecision" x="${cx - w / 2 - e}" y="${bt - e}" width="${w + 2 * e}" height="${bh + 2 * e}" fill="${putih ? '#fff' : INK}" stroke="${putih ? INK : 'none'}" stroke-width="${sw}"/>`;
     };
     const hc = (Y, cx, w, h, p) => {
         if (p <= 0) return '';
@@ -1856,6 +1765,7 @@ const cek = (t) => window.CEK.includes(t) || window.CEK.push(t);
     });
     tandaStatus(svg, status);
     if (fx) svg.insertAdjacentHTML('beforeend', fx);
+    window.lensa?.();
     if (window.vpSync) vpSync(!st.rw && st.u < 1);
     else window.vpAwal = !st.rw && st.u < 1;
   }
@@ -2074,68 +1984,6 @@ SQA.on(true);
 })();
 </script>
 <script>
-(() => {
-  const el = document.getElementById('vp'),
-    nm = el.querySelector('.nm');
-  let video = false,
-    hold = false;
-  const ukur = () => el.style.setProperty('--tw', nm.offsetWidth + 12 + 'px');
-  const show = () => {
-    const v = video || hold;
-    el.classList.toggle('on', v);
-    el.setAttribute('aria-expanded', v);
-  };
-  let buka = 0,
-    tutup = 0,
-    lalu = null,
-    awal = true;
-  const sync = (v) => {
-    const baru = v && (awal || lalu === false);
-    lalu = v;
-    if (!baru) return;
-    const mulai = awal ? 0 : performance.now();
-    awal = false;
-    clearTimeout(buka);
-    clearTimeout(tutup);
-    const pada = (ms, on) =>
-      setTimeout(
-        () => {
-          video = on;
-          show();
-        },
-        Math.max(0, mulai + ms - performance.now()),
-      );
-    buka = pada(2000, true);
-  };
-  window.vpTutup = () => {
-    clearTimeout(buka);
-    video = false;
-    show();
-  };
-  ukur();
-  if (document.fonts) document.fonts.ready.then(ukur);
-  setTimeout(() => {
-    window.vpSync = sync;
-    sync(window.vpAwal !== false);
-  }, 250);
-  window.vpSync = (v) => {
-    window.vpAwal = v;
-  };
-  const lepas = () => {
-    hold = false;
-    el.removeAttribute('data-pressed');
-    show();
-  };
-  el.addEventListener('pointerdown', (e) => {
-    if (e.button) return;
-    hold = true;
-    el.dataset.pressed = '';
-    show();
-  });
-  for (const n of ['pointerup', 'pointercancel', 'pointerleave']) el.addEventListener(n, lepas);
-})();
-</script>
-<script>
 // R7: cek aturan entry; hasil di window.PERINGATAN, tampil hanya jika melanggar
 (() => {
   const D = window.DATA;
@@ -2157,6 +2005,221 @@ SQA.on(true);
   el.textContent = '⚠ ' + salah.join(' · ');
   el.style.cssText = 'position:fixed;left:8px;right:8px;bottom:8px;z-index:99;padding:8px 10px;border-radius:8px;background:#c62828;color:#fff;font:600 12px sans-serif';
   document.body.appendChild(el);
+})();
+</script>
+<!-- EFEK LENSA (fish eye + 1998): chart digambar rata, lalu SELURUH gambarnya dilengkungkan -->
+<script>
+(() => {
+  const K = 0.22; // kekuatan lensa: 0 = rata, 0.15 halus, 0.35 kuat
+  const svg = document.getElementById('qsv');
+  if (!svg) return;
+  const flat = document.createElement('canvas'), out = document.createElement('canvas');
+  const c = flat.getContext('2d'), gl = out.getContext('webgl');
+  if (!gl) { // tanpa WebGL: chart tampil biasa, cap SSSS tetap ada
+    svg.parentNode.insertAdjacentHTML('beforeend', '<b style="position:absolute;right:18px;top:28px;color:#0000c0;font:600 13px Inter,sans-serif">SSSS</b>');
+    return;
+  }
+  const S = Math.min(2.2, (devicePixelRatio || 1) * Math.min(innerWidth / 328, innerHeight / 430));
+  flat.width = out.width = Math.round(328 * S);
+  flat.height = out.height = Math.round(430 * S);
+  out.style.cssText = 'position:absolute;left:0;top:0;width:328px;height:430px;pointer-events:none';
+  svg.parentNode.appendChild(out);
+  svg.style.opacity = 0; // SVG asli tetap ada untuk sentuhan
+
+  const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
+  const pg = gl.createProgram();
+  gl.attachShader(pg, sh(gl.VERTEX_SHADER, 'attribute vec2 p;varying vec2 v;void main(){v=p;gl_Position=vec4(p,0.,1.);}'));
+  gl.attachShader(pg, sh(gl.FRAGMENT_SHADER, `precision highp float;varying vec2 v;uniform sampler2D t,cap;uniform float geser,kilat,waktu;
+    vec3 ambil(vec2 u){ /* di luar gambar = putih; tanpa ini garis di tepi ikut melar jadi blok abu */
+      return (u.x<0.||u.x>1.||u.y<0.||u.y>1.)?vec3(1.):texture2D(t,u).rgb;
+    }
+    vec4 ambilCap(vec2 u){
+      return (u.x<0.||u.x>1.||u.y<0.||u.y>1.)?vec4(0.):texture2D(cap,u);
+    }
+    void main(){
+      vec2 n=vec2(v.x,-v.y);
+      vec2 q=n*vec2(164.,215.)/191.2;                               /* lensa bulat, bukan lonjong */
+      float r2=dot(q,q);
+  vec2 s=n*(1.+${K.toFixed(3)}*r2+.05*r2*r2*r2)/${(1 + K * 0.736 + 0.05 * 0.399).toFixed(3)};
+      vec2 uv=s*.5+.5;
+      vec3 col=ambil(uv);
+      float b=.0075*smoothstep(.35,1.7,r2);                         /* blur hanya di pinggir */
+      if(geser>0.){                                                 /* motion blur mendatar saat kamera geser */
+        vec3 sum=vec3(0.);
+        for(int i=0;i<16;i++) sum+=ambil(uv+vec2((float(i)/15.-.5)*geser,0.));
+        col=sum/16.;
+      } else if(b>0.){
+        vec3 sum=col;
+        for(int i=0;i<8;i++){
+          float a=float(i)*2.39996, d=b*sqrt((float(i)+1.)/8.);
+          sum+=ambil(uv+vec2(cos(a),sin(a)*.763)*d);
+        }
+        col=sum/9.;
+      }
+      vec4 cp=ambilCap(uv);                                         /* cap SSSS + tanggal: tidak ikut blur geser */
+      for(int i=0;i<8;i++){
+        float a=float(i)*2.39996, d=b*sqrt((float(i)+1.)/8.);
+        cp+=ambilCap(uv+vec2(cos(a),sin(a)*.763)*d);
+      }
+      cp/=9.;
+      col=col*(1.-cp.a)+cp.rgb;
+      col*=vec3(.975,.955,.915);                                   /* warna pudar 1998 */
+      col*=1.-.05*smoothstep(.4,.6,abs(fract(uv.y*430./3.)-.5)*1.3); /* garis ikut lensa */
+      const float VIGNETTE=.75; col*=1.-VIGNETTE*smoothstep(.25,1.8,dot(n,n)); /* tepi gelap: angka VIGNETTE */
+      const float GRAIN=.08;                                        /* bintik film: 0 = mati */
+      if(waktu>0.) col+=GRAIN*(fract(sin(dot(floor(gl_FragCoord.xy*.6)+waktu*17.,vec2(12.9898,78.233)))*43758.5453)-.5);
+      col=mix(col,vec3(1.,.99,.95),kilat);                          /* kilat kamera saat TP */
+      gl_FragColor=vec4(col,1.);
+    }`));
+  gl.linkProgram(pg); gl.useProgram(pg);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  const loc = gl.getAttribLocation(pg, 'p');
+  gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+  gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+  for (const [a, b] of [['WRAP_S', 'CLAMP_TO_EDGE'], ['WRAP_T', 'CLAMP_TO_EDGE'], ['MIN_FILTER', 'LINEAR'], ['MAG_FILTER', 'LINEAR']])
+    gl.texParameteri(gl.TEXTURE_2D, gl['TEXTURE_' + a], gl[b]);
+
+  // cap SSSS + tanggal hari ini: lapisan terpisah, ikut lensa tapi diam saat kamera geser
+  const lapis = document.createElement('canvas'), x = lapis.getContext('2d'), texCap = gl.createTexture();
+  lapis.width = flat.width;
+  lapis.height = flat.height;
+  gl.activeTexture(gl.TEXTURE1);
+  gl.bindTexture(gl.TEXTURE_2D, texCap);
+  for (const [a, b] of [['WRAP_S', 'CLAMP_TO_EDGE'], ['WRAP_T', 'CLAMP_TO_EDGE'], ['MIN_FILTER', 'LINEAR'], ['MAG_FILTER', 'LINEAR']])
+    gl.texParameteri(gl.TEXTURE_2D, gl['TEXTURE_' + a], gl[b]);
+  gl.activeTexture(gl.TEXTURE0);
+  gl.uniform1i(gl.getUniformLocation(pg, 'cap'), 1);
+  let capLama = '';
+  const capUlang = (paksa) => {
+    const d = new Date(),
+      tgl = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'][d.getMonth()] + ' ' + d.getDate() + ' ' + d.getFullYear();
+    if (tgl === capLama && !paksa) return;
+    capLama = tgl;
+    x.setTransform(S, 0, 0, S, 0, 0);
+    x.clearRect(0, 0, 328, 430);
+    x.textAlign = 'right';
+    x.font = '600 10px Inter, sans-serif';
+    x.fillStyle = '#e8821e';
+    x.fillText(tgl, 310, 392);
+    x.font = '600 13px Inter, sans-serif';
+    x.fillStyle = '#0000c0';
+    x.fillText('SSSS', 310, 40);
+    gl.activeTexture(gl.TEXTURE1);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, lapis);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+    gl.activeTexture(gl.TEXTURE0);
+  };
+
+  // efek kamera: hanya ubah 2 angka shader, gambar chart tidak digambar ulang
+  const uG = gl.getUniformLocation(pg, 'geser'), uK = gl.getUniformLocation(pg, 'kilat'), uW = gl.getUniformLocation(pg, 'waktu'),
+    FX = { geser: { ms: 400, kuat: 0.045 }, kilat: { ms: 260, kuat: 0.75 } }, // ms = lama, kuat = besar efek
+    mulai = {},
+    diam = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let jalan = 0;
+  const nilai = (k) => {
+    const x = (performance.now() - (mulai[k] ?? -1e9)) / FX[k].ms;
+    // kilat: langsung terang lalu meredup; geser: naik lalu turun halus
+    return x >= 0 && x < 1 ? FX[k].kuat * (k === 'kilat' ? (1 - x) ** 2 : Math.sin(Math.PI * x) ** 2) : 0;
+  };
+  const tampil = () => {
+    gl.uniform1f(uG, nilai('geser'));
+    gl.uniform1f(uK, nilai('kilat'));
+    gl.uniform1f(uW, diam ? 0 : 1 + (Math.floor(performance.now() / 60) % 97)); // grain ganti ~16x per detik
+    gl.viewport(0, 0, out.width, out.height);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  };
+  const putar = () => {
+    tampil();
+    jalan = Object.keys(FX).some((k) => performance.now() - (mulai[k] ?? -1e9) < FX[k].ms) ? requestAnimationFrame(putar) : 0;
+  };
+  window.lensaFx = (k) => {
+    if (diam || !FX[k]) return;
+    mulai[k] = performance.now();
+    if (!jalan) jalan = requestAnimationFrame(putar);
+  };
+
+  // gambar ulang isi SVG ke canvas, posisi persis seperti template
+  const NAMA = ['fill', 'stroke', 'stroke-width', 'stroke-linecap', 'stroke-linejoin', 'stroke-dasharray', 'stroke-dashoffset',
+    'fill-opacity', 'stroke-opacity', 'font-size', 'font-weight', 'text-anchor', 'visibility'];
+  const AWAL = { fill: '#161616', stroke: 'none', 'stroke-width': 1, 'stroke-linecap': 'butt', 'stroke-linejoin': 'miter',
+    'stroke-dasharray': 'none', 'stroke-dashoffset': 0, 'fill-opacity': 1, 'stroke-opacity': 1, 'font-size': 14, 'font-weight': 400, 'text-anchor': 'start', visibility: 'visible' };
+  const draw = (el, alpha, induk = AWAL) => {
+    const tag = el.tagName;
+    if (tag === 'defs' || tag === 'clipPath' || tag === 'title') return;
+    if (el.style.display === 'none' || el.getAttribute('display') === 'none') return;
+    const gaya = Object.create(induk);
+    for (const n of NAMA) {
+      const val = el.style.getPropertyValue(n) || el.getAttribute(n);
+      if (val !== null && val !== '') gaya[n] = val;
+    }
+    alpha *= +(el.style.opacity || el.getAttribute('opacity') || 1);
+    if (alpha <= 0.004) return;
+    c.save();
+    const tr = el.transform && el.transform.baseVal.consolidate();
+    if (tr) { const m = tr.matrix; c.transform(m.a, m.b, m.c, m.d, m.e, m.f); }
+    const id = (el.getAttribute('clip-path') || '').match(/#([^)"']+)/);
+    if (id) {
+      c.beginPath();
+      svg.querySelectorAll(`[id="${id[1]}"] rect`).forEach((r) => c.rect(r.x.baseVal.value, r.y.baseVal.value, r.width.baseVal.value, r.height.baseVal.value));
+      c.clip();
+    }
+    if (tag === 'g') { for (const k of el.children) draw(k, alpha, gaya); c.restore(); return; }
+    if (gaya.visibility === 'hidden') { c.restore(); return; }
+    const fill = gaya.fill !== 'none', stroke = gaya.stroke !== 'none' && parseFloat(gaya['stroke-width']) > 0;
+    c.fillStyle = gaya.fill; c.strokeStyle = gaya.stroke;
+    c.lineWidth = parseFloat(gaya['stroke-width']); c.lineCap = gaya['stroke-linecap']; c.lineJoin = gaya['stroke-linejoin'];
+    if (gaya['stroke-dasharray'] !== 'none') {
+      const unit = el.hasAttribute('pathLength') ? el.getTotalLength() / +el.getAttribute('pathLength') : 1;
+      c.setLineDash(gaya['stroke-dasharray'].split(/[ ,]+/).map((v) => parseFloat(v) * unit));
+      c.lineDashOffset = parseFloat(gaya['stroke-dashoffset']) * unit;
+    }
+    const paint = (path) => {
+      if (fill && path) { c.globalAlpha = alpha * +gaya['fill-opacity']; c.fill(path); }
+      if (stroke) { c.globalAlpha = alpha * +gaya['stroke-opacity']; path ? c.stroke(path) : c.stroke(); }
+    };
+    const v = (n) => el[n].baseVal.value;
+    if (tag === 'line') {
+      c.beginPath(); c.moveTo(v('x1'), v('y1')); c.lineTo(v('x2'), v('y2')); paint();
+    } else if (tag === 'rect') {
+      const p = new Path2D(); p.rect(v('x'), v('y'), v('width'), v('height')); paint(p);
+    } else if (tag === 'circle') {
+      const p = new Path2D(); p.arc(v('cx'), v('cy'), v('r'), 0, 2 * Math.PI); paint(p);
+    } else if (tag === 'path') {
+      paint(new Path2D(el.getAttribute('d')));
+    } else if (tag === 'text') {
+      c.font = `${el.hasAttribute('font-weight') ? 500 : parseInt(gaya['font-weight']) || 400} ${parseFloat(gaya['font-size'])}px Inter, system-ui, sans-serif`;
+      if ('letterSpacing' in c) c.letterSpacing = `${-0.01 * parseFloat(gaya['font-size'])}px`;
+      c.textAlign = { middle: 'center', end: 'right' }[gaya['text-anchor']] || 'left';
+      c.globalAlpha = alpha * +gaya['fill-opacity'];
+      c.fillText(el.textContent, el.x.baseVal[0]?.value || 0, el.y.baseVal[0]?.value || 0);
+    }
+    c.restore();
+  };
+
+  const FPS_ZOOM = 8; // zoom in/out candle fokus patah-patah; makin kecil makin terasa, 60 = mulus
+  const EKOR_MS = 1200; // patah-patah tetap berlanjut selama ini sesudah zoom selesai
+  let akhir = 0,
+    zoomAkhir = -1e9;
+  window.lensa = () => {
+    const kini = performance.now();
+    if (window.lensaPatah) zoomAkhir = kini;
+    if (kini - zoomAkhir < EKOR_MS && kini - akhir < 1000 / FPS_ZOOM - 4) return;
+    akhir = kini;
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.fillStyle = '#fff'; c.fillRect(0, 0, flat.width, flat.height);
+    const vb = svg.viewBox.baseVal;
+    if (!vb || !vb.width) return;
+    const [dx = 0, dy = 0] = svg.style.translate && svg.style.translate !== 'none' ? svg.style.translate.split(' ').map(parseFloat) : [];
+    c.setTransform((S * 328) / vb.width, 0, 0, (S * 430) / vb.height, S * dx, S * dy);
+    for (const el of svg.children) draw(el, 1);
+    capUlang();
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, flat);
+    tampil();
+  };
+  window.lensa();
+  document.fonts.ready.then(() => { capUlang(true); window.lensa(); });
 })();
 </script>
 </body>
