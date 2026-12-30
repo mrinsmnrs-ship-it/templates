@@ -152,6 +152,13 @@ h1{margin-bottom:4px!important}
 .branched-menu__chevron{flex:none}
 </style>
 <style>.row .pen:not(.zip){right:32px}.row .branched-menu__item{padding-right:68px}</style>
+<style>.row .pen.code{right:60px}.row .pen.code~.zip{right:4px}.row:has(.code) .branched-menu__item{padding-right:96px}
+#paste{width:min(560px,calc(100% - 24px));max-height:92vh;box-sizing:border-box;padding:14px;border:1px solid #3f3f46;border-radius:12px;background:#111113;color:#f5f5f5;font:14px system-ui,sans-serif}
+#paste::backdrop{background:#000a}
+#paste textarea,#paste iframe{display:block;width:100%;box-sizing:border-box;margin:4px 0 10px;border:1px solid #3f3f46;border-radius:8px}
+#paste textarea{height:120px;padding:8px;background:#18181b;color:#f5f5f5;font:13px ui-monospace,monospace;-webkit-user-select:text;user-select:text}
+#paste iframe{height:200px;background:#fff}
+#paste button{padding:8px 14px;margin-right:6px;border:0;border-radius:8px;cursor:pointer}</style>
 </head><body><h1 style="margin:0;color:#f5f5f5;font:600 24px Inter,system-ui,sans-serif">Templates.</h1><button id="lock" type="button" aria-label="Edit mode" aria-pressed="false"></button><div id="root"></div><div id="toast" role="status"></div><a id="open" target="_blank" rel="noopener">Open in new tab</a><iframe id="view" title="Website preview"></iframe><script>
 // Daftar awal. Perubahan disimpan ke data.json di repo GitHub.
 const DEFAULT=[{"t":"Landing Page","c":[["001","001.html","web-001"]]},{"t":"Online Shop","c":[]},{"t":"Company Profile","c":[]},{"t":"Booking","c":[]},{"t":"Web App","c":[]},{"t":"Portfolio","c":[]},{"t":"Digital Invitation","c":[]}];
@@ -285,19 +292,47 @@ async function download(id,name){
  if(!file)return toast("Belum ada file HTML untuk "+name);
  const a=$("a");a.href=URL.createObjectURL(file);a.download=name+".html";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000);
  toast("Downloading "+a.download)}
+async function saveWeb(id,name,file){
+ const path="web/"+id+".html";
+ const ok=await publish(async()=>{
+  await ghPut(path,file,"Unggah web "+name);
+  const w=data.flatMap(s=>s.c).find(x=>x[2]===id);if(!w)return;
+  w[1]=path;await ghPut("data.json",new Blob([JSON.stringify(data,null,1)]),"Perbarui daftar web")});
+ if(ok){mem.set(id,file);draw()}
+ flash(id,ok);
+ const [g,i]=active.split("-"),w=data[g]?.c[i];if(ok&&w?.[2]===id)show(w[1]);
+ return ok}
 function upload(id,name){
  const f=$("input");f.type="file";f.accept=".html,.htm";
- f.onchange=async()=>{const file=f.files[0];if(!file)return;
+ f.onchange=()=>{const file=f.files[0];if(!file)return;
   if(!/\.html?$/i.test(file.name)){flash(id,false);return toast("Pilih file .html")}
-  const path="web/"+id+".html";
-  const ok=await publish(async()=>{
-   await ghPut(path,file,"Unggah web "+name);
-   const w=data.flatMap(s=>s.c).find(x=>x[2]===id);if(!w)return;
-   w[1]=path;await ghPut("data.json",new Blob([JSON.stringify(data,null,1)]),"Perbarui daftar web")});
-  if(ok){mem.set(id,file);draw()}
-  flash(id,ok);
-  const [g,i]=active.split("-"),w=data[g]?.c[i];if(ok&&w?.[2]===id)show(w[1])};
+  saveWeb(id,name,file)};
  f.click()}
+// tempel HTML + CSS, dibungkus jadi satu file .html
+const wrapCode=(h,c)=>`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{min-height:100vh;margin:0;display:grid;place-items:center}</style><style id="u-css">\n${c}\n</style></head><body><template id="u-start"></template>\n${h}\n<template id="u-end"></template></body></html>`;
+async function pasteCode(id,name){
+ const d=$("dialog");d.id="paste";
+ d.innerHTML='<b></b><p id="note"></p><label>HTML<textarea id="ph" spellcheck="false"></textarea></label><label>CSS<textarea id="pc" spellcheck="false"></textarea></label><iframe sandbox="allow-scripts" title="Preview"></iframe><button id="ps">Simpan</button><button id="px">Tutup</button>';
+ const q=x=>d.querySelector(x),h=q("#ph"),c=q("#pc"),ps=q("#ps");
+ q("b").textContent=name;
+ const render=()=>q("iframe").srcdoc=wrapCode(h.value,c.value);
+ h.oninput=c.oninput=render;
+ q("#px").onclick=()=>d.close();d.onclose=()=>d.remove();
+ ps.onclick=async()=>{if(!h.value.trim())return toast("HTML masih kosong");
+  ps.disabled=true;
+  const ok=await saveWeb(id,name,new File([wrapCode(h.value,c.value)],id+".html",{type:"text/html"}));
+  if(ok)d.close();else ps.disabled=false};
+ // muat isi lama sebelum boleh mengetik
+ h.disabled=c.disabled=ps.disabled=true;
+ document.body.append(d);d.showModal();
+ try{
+  const url=data.flatMap(s=>s.c).find(x=>x[2]===id)?.[1];
+  let file=mem.get(id);
+  if(!file&&url?.startsWith("web/")){const r=await gh(`/contents/${url}?ref=${BRANCH}`,{headers:{Accept:"application/vnd.github.raw+json"}});if(!r.ok)throw r.status;file=await r.blob()}
+  if(file){const t=await file.text(),m=t.match(/<style id="u-css">\n([\s\S]*?)\n<\/style>/),n=t.match(/<template id="u-start"><\/template>\n([\s\S]*)\n<template id="u-end">/);
+   if(m&&n){c.value=m[1];h.value=n[1]}else q("#note").textContent="Sudah ada file untuk web ini. Menyimpan akan menggantinya."}
+  h.disabled=c.disabled=ps.disabled=false;render()
+ }catch(e){q("#note").textContent="Gagal memuat isi lama. Tutup lalu coba lagi."}}
 // name first, then link
 function bye(f){f.classList.add("out");setTimeout(draw,150)}
 function form(g,i){
@@ -490,7 +525,7 @@ function draw(){
     if(form){closeOtherCategories(g);edit=null;cur=g;active=k;show(url);draw()}else if(active!==k||cur!==g)b.onclick();
     const it=document.querySelector(`.branched-menu__item[data-key="${k}"]`);
     if(it&&!(form&&todoOpen.has(id)))toggleTodo(it.closest(".row"),id)};
-   r.append(b);if(unlocked)r.append(p);r.append(z);if(todoOpen.has(id)){const t=todoPanel(id);t.classList.add("on");r.append(t)}tree.append(r)});
+   r.append(b);if(unlocked){const k=$("button","pen code","</>");k.setAttribute("aria-label","Tempel kode "+name);k.title="Tempel HTML + CSS";k.onclick=()=>pasteCode(id,name);r.append(p,k)}r.append(z);if(todoOpen.has(id)){const t=todoPanel(id);t.classList.add("on");r.append(t)}tree.append(r)});
   if(edit===g+"-new")tree.append(form(g,-1));
   else if(unlocked){const r=$("div","row xtra"),b=$("button","branched-menu__item","+ Add website");b.onclick=()=>{cur=g;edit=g+"-new";draw()};r.append(b);tree.append(r)}
   lines(tree,g,s.c.length)});
