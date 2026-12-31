@@ -3,7 +3,7 @@
 <head>
 <!--
 =====================================================================
-SSSS · TEMPLATE ANIMASI SETUP · ATURAN BAKU · VERSI 9 (31-12-2026)
+SSSS · TEMPLATE ANIMASI SETUP · ATURAN BAKU · VERSI 10 (31-12-2026)
 INI SATU-SATUNYA FILE INDUK. Menggantikan semua file SSSS sebelumnya.
 Setup baru: salin file ini, ganti DATA saja. Perubahan aturan atau mesin
 hanya di file induk, lalu naikkan nomor versi.
@@ -154,6 +154,9 @@ LENSA (tidak ikut data, jangan diubah saat ganti data)
   - Ekspor video harus merekam canvas lensa, bukan SVG. Efek memakai jam
     asli, jadi pengekspor per frame harus mengendalikan performance.now.
 
+  - BAKU: efek lensa tampil sejak frame pertama. Panggung disembunyikan sampai
+    lensa siap; SQA.on(true) dipanggil di akhir script lensa.
+
 R6 EKSPOR
   - 1080x1440, 60 fps, H.264 + AAC, font Inter, tanpa lapisan buram.
   - Video = animasi + 0,5 detik tahan; berakhir saat candle 4h sudah bersih.
@@ -217,6 +220,7 @@ svg {
   width: 100%;
 }
 #stage {
+  visibility: hidden; /* dibuka script lensa */
   position: absolute;
   left: 50%;
   top: 50%;
@@ -1946,7 +1950,6 @@ const cek = (t) => window.CEK.includes(t) || window.CEK.push(t);
     },
   };
 })();
-SQA.on(true);
 </script>
 <script>
 (() => {
@@ -2012,12 +2015,13 @@ SQA.on(true);
 (() => {
   const K = 0.22; // kekuatan lensa: 0 = rata, 0.15 halus, 0.35 kuat
   const svg = document.getElementById('qsv');
-  if (!svg) return;
+  const mulaiTampil = () => { window.SQA?.on(true); document.getElementById('stage').style.visibility = 'visible'; };
+  if (!svg) return mulaiTampil();
   const flat = document.createElement('canvas'), out = document.createElement('canvas');
   const c = flat.getContext('2d'), gl = out.getContext('webgl');
   if (!gl) { // tanpa WebGL: chart tampil biasa, cap SSSS tetap ada
     svg.parentNode.insertAdjacentHTML('beforeend', '<b style="position:absolute;right:18px;top:28px;color:#0000c0;font:600 13px Inter,sans-serif">SSSS</b>');
-    return;
+    return mulaiTampil();
   }
   const S = Math.min(2.2, (devicePixelRatio || 1) * Math.min(innerWidth / 328, innerHeight / 430));
   flat.width = out.width = Math.round(328 * S);
@@ -2218,7 +2222,7 @@ SQA.on(true);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, flat);
     tampil();
   };
-  window.lensa();
+  mulaiTampil();
   document.fonts.ready.then(() => { capUlang(true); window.lensa(); });
 })();
 </script>
